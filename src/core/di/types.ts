@@ -30,6 +30,8 @@ export const TYPES = {
     DeviceRepository: Symbol.for('DeviceRepository'),
     GuestRepository: Symbol.for('GuestRepository'),
     OnboardingRepository: Symbol.for('OnboardingRepository'),
+    DevbenchRepository: Symbol.for('DevbenchRepository'),
+    AuthorTrialRepository: Symbol.for('AuthorTrialRepository'),
 
     // Services
     AuthService: Symbol.for('AuthService'),

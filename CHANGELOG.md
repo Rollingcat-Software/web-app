@@ -2,6 +2,166 @@
 
 ## [Unreleased]
 
+### 2026-11-25 - Authors-only trial page `/author-trial` (Paper B, BPCER/APCER)
+
+- New public route `/author-trial` (no dashboard login), per
+  `fivucsas-identity-core-api/docs/AUTHOR_TRIAL_CONTRACT.md`. Access-code gate
+  (`X-Author-Trial-Key`, code kept only in sessionStorage), pseudonymous participant
+  picker, auto-detected + editable device profile (localStorage profiles), genuine/attack
+  mode with instrument presets, and a Start/Stop loop that creates a REAL trial MFA
+  session per attempt and drives the shared `PuzzleStep` through `MfaStepRenderer`.
+- Every attempt: camera probe (label/resolution/fps/mean luma/clipped-pixel exposure),
+  `POST /author-trial/session`, real `POST /auth/mfa/step` verdict, then
+  `POST /author-trial/attempts/{id}/finish` with technical status only. AUTHENTICATED is
+  the only accept; STEP_COMPLETED and every failure are rejected; a 120 s per-attempt
+  timeout records error/abandoned. Live ring, challenge badge, statistics and feed.
+- One-time enrollment reuses `FaceEnrollmentFlow` and `embedCapturedFace`; only the
+  512-dim vector is posted to `/author-trial/enroll` (no raw image). With
+  `VITE_CLIENT_SIDE_EMBEDDING` off the page shows a configuration error instead.
+- CSV/JSON export comes from the server (`GET /author-trial/export`).
+- Dev-server `Permissions-Policy` now matches production (`camera=(self),
+  microphone=(self)`) so camera flows work on the dev server; the dev API proxy target
+  can be overridden with `VITE_DEV_API_PROXY` for the isolated e2e.
+- Runbook: `docs/AUTHOR_TRIAL.md`. E2E: `playwright.author-trial.config.ts` with a local
+  stub backend and Chromium fake camera (no server, no internet).
+
+### 2026-11-09 - Client face embedding: align the crop with landmarks in the crop's frame (K9)
+
+- Defect: `useFaceDetection.captureLandmarks` returned the mesh normalized to the camera
+  frame, but `embedCapturedFace` aligned the mirrored 320 px crop with it, so the eyes were
+  mapped from the wrong pixels. LFW through the browser pipeline (fivucsas-papers
+  `paper-A-system-edge/bench/lfw-browser/aligned/`): View 2, 6,000 pairs, EER 8.92% and
+  10-fold accuracy 91.78% as shipped; 3.27% (95% CI 2.80 to 3.74) and 97.03% with this fix.
+  The gain comes from the coordinate-frame fix: on the same View 2 run the unaligned crop
+  scores EER 3.44% and 97.06%, so the five-point fit is not measurably better than no
+  alignment on LFW.
+- New `features/auth/utils/faceCropGeometry.ts`: the one definition of the crop square
+  (`computeFaceCropRect`, `FACE_CROP_OUTPUT_SIZE`, `FACE_CROP_PADDING`, `FACE_CROP_MIRRORED`)
+  and `mapLandmarksToFaceCrop`. `cropFaceToDataURL` uses it and keeps a uniform scale when
+  the square leaves the frame (black outside) instead of stretching. This also changes the
+  JPEG sent to the server on the default path (client embedding OFF) for a face near the
+  frame edge: the old crop stretched the clamped region, the new one keeps the scale and
+  fills black. The 22 server templates were enrolled from the old crops; the effect on the
+  server DeepFace path for such faces was not measured.
+- `captureLandmarks` (enrollment and verification) and the FACE puzzle's best frame
+  (`onBestFrame` gains `cropLandmarks`) hand the aligner the mesh in the crop's frame.
+- `alignFace`: five-point least-squares similarity (iris centres, nose tip, mouth corners)
+  to the reference five-point template at zoom 0.9 (chosen on LFW View 1), pairing points by
+  image side so a mirrored crop stays upright. `FACE_ALIGNMENT_VERSION = 2`.
+- Re-enrollment: the enroll-embedding API takes no metadata, so the version is not stored.
+  A client-embedding template from a v1 build must be re-enrolled (existing Re-enroll
+  action). Production ran with `VITE_CLIENT_SIDE_EMBEDDING` OFF and had no client-enrolled
+  templates on 2026-11-09, so no stored template is affected today.
+- Tests: `faceCropGeometry.test.ts` (transform, clipped crop), `faceCropper.test.ts` (drawn
+  region and mirror agree with the mapping), `useFaceDetection.captureLandmarks.test.ts`
+  (crop-frame mesh from the hook), `FacePuzzle.bestFrame.test.tsx` (`cropLandmarks` argument),
+  `alignFace.test.ts` (five-point fit, mirrored crop, eyes-only mirrored crop),
+  `PuzzleStep.binding.test.tsx` (crop-frame mesh forwarded).
+
+### 2026-11-09 - Hosted login: tappable hand-off back to a native app, and a working cancel
+
+- After MFA the hosted page sends the code to the client with a scripted
+  `window.location.replace`. For a native app (private-use scheme such as
+  `fivucsas://callback`, the Android app) a browser may refuse a scripted external-scheme
+  navigation, leaving the user on the "Redirecting" spinner while the code goes unused
+  (production 2026-11-09 08:22:25: code minted for `fivucsas-mobile`, never exchanged). The
+  page still navigates automatically, and now also shows `hosted.appHandoffHint` and a
+  "Return to the application" link to the same URL, so one tap completes the hand-off.
+- Cancel on a native-app sign-in navigated to `new URL('fivucsas://callback').origin`,
+  which is the string `"null"`, so the tab went to `/null`. It now returns
+  `redirect_uri?error=access_denied&state=...` (RFC 6749 section 4.1.2.1) so the app ends
+  its sign-in.
+- Every navigation to the query's `redirect_uri` made before a code is minted (Cancel and
+  the structured OAuth error redirect) now requires the server to confirm the URI: the
+  page sends `redirect_uri` to `GET /oauth2/clients/{id}/public` and navigates only when
+  the response says `redirect_uri_allowed: true` (identity-core-api
+  `fix/client-meta-redirect-check`). Otherwise Cancel goes back in history or closes the
+  tab, and an OAuth error stays on the page. Before this, a crafted link could make Cancel
+  open any app scheme, and the error redirect and the web Cancel trusted the query value.
+  Deploy the backend first; until then the server omits the flag and the page takes the
+  safe fallback.
+- One scheme policy: `classifyRedirectScheme` in `sdk/FivucsasAuth.ts` returns `web`,
+  `loopback` or `native` (and throws for a disallowed scheme); `assertSafeRedirectScheme`
+  and the hosted page both use it, replacing the separate `nativeAppRedirect.ts`.
+
+### 2026-11-10 - Public device benchmark page `/devbench` (Paper A)
+
+- New public route `/devbench` (no login): a 5 s countdown starts three runs of the
+  Facenet512 FP16 benchmark (onnxruntime-web 1.18.0, WASM, 1 thread, synthetic 1x160x160x3
+  input, cold session + first + 30 warm, p50/p95), the protocol of the earlier artifact page.
+  It reuses the SHA-256-verified model cache and the model already served at
+  `/models/facenet512-1ad91552.fp16.onnx`.
+- Device data is read from the browser without prompts (UA-CH high entropy, cores, memory,
+  WebGL renderer, browser, battery, timezone, language; no location). One optional name field.
+- Each run, failed ones included, is POSTed to identity-core-api `POST /devbench/runs`; runs
+  the server did not accept can be re-sent with one button. ROOT users get JSON/CSV export.
+- Run documents keep the artifact v3 field names (`tool` is `fivucsas devbench app v1`,
+  `source` is `app`, the fetch time is `timingsMs.modelFetch_appHost`).
+
+### 2026-11-04 — Handle FACE_IMAGE_REQUIRED from the face-embedding liveness rule (gap Ü2)
+
+- identity-core-api's new `app.auth.face-embedding-liveness.mode` (default AUDIT) can, in
+  ENFORCE, answer an embedding FACE step with the non-terminal
+  `{status: 'FACE_IMAGE_REQUIRED', requiredInput: 'image'}` and an embedding enroll with
+  409 `{code: 'FACE_IMAGE_REQUIRED'}`. This change does nothing until the server sends them.
+  The server counts an earlier PUZZLE only when its ATTESTED identity binding (Android Key
+  Attestation, `app.auth.attested-binding`, default OFF; the browser cannot produce it)
+  matched exactly the embedding the FACE step sends. So in ENFORCE every web
+  PUZZLE-then-FACE login takes the image re-send below.
+- `MfaStepRenderer` (FACE): keeps the captured frame and re-sends it as `{image}` exactly
+  once on that status (info line `mfa.face.retryingWithImage`); a second
+  `FACE_IMAGE_REQUIRED` shows `mfa.verificationFailed` (no loop); a FAILED re-send shows
+  `mfa.face.livenessFailed`. The surfaces' `verifyStep` now resolves with the response.
+- `TwoFactorDispatcher` and `verify-app/LoginMfaFlow`: the status is "retry pending", not
+  `mfa.verificationFailed` / `widget.verificationFailed`.
+- `FaceEnrollmentDialog`: a 409 `FACE_IMAGE_REQUIRED` from `enroll-embedding` falls back to
+  the image enroll; `BiometricService` no longer re-tags that 409 as `FACE_ALREADY_ENROLLED`.
+- New `MfaStepStatus.FACE_IMAGE_REQUIRED`; `MfaStepResponse.status` gains the value and
+  `requiredInput`. New i18n keys `mfa.face.livenessFailed`, `mfa.face.retryingWithImage`
+  (en + tr).
+- Tests: re-send / no-loop / liveness message in `MfaStepRendererFaceEmbedding.test.tsx`,
+  non-terminal status in new `TwoFactorDispatcher.faceImageRequired.test.tsx` and
+  `LoginMfaFlow.faceImageRequired.test.tsx`, 409 fallback in `FaceEnrollmentDialog.test.tsx`.
+
+### 2026-11-04 - Deploys pulled by the mordecai deployer; Hetzner deploy workflow removed
+
+- Removed `.github/workflows/deploy-hetzner.yml`. It deployed over SSH to the
+  decommissioned Hetzner box or waited for a self-hosted runner that a public repository
+  must not have. Production on mordecai is now deployed by the FIVUCSAS pull deployer
+  (`infra/deployer/`), which ships the newest `main` commit with a green `CI` push
+  run and rolls back on a failed health check. CI is unchanged.
+
+### 2026-11-01 — PUZZLE contract v2: security-review fixes
+
+- **B3:** a forced "completing frame" that lands < 15 ms after the previous trace frame now
+  REPLACES that frame instead of being appended (bio rejects intervals < 15 ms as
+  `FRAME_INTERVAL_IMPLAUSIBLE`). `TRACE_MIN_FRAME_INTERVAL_MS` = bio `MIN_FRAME_INTERVAL_MS`,
+  pinned by a cross-repo-style test on each side (forced frame at +8 ms).
+- **S7:** the turn/look return tail no longer submits on timeout when the head never
+  returned. It keeps prompting (`biometricPuzzle.returnToCenterRequired` after 2 s) and fails
+  LOCALLY after 3.5 s or the 30 s attempt timeout (`biometricPuzzle.returnTimeout`), so no
+  bio attempt is burned. New i18n keys in en + tr.
+- **B1 wording:** "split-capture binding" → "binding-frame consistency check"; it only checks
+  the client-declared frame against the client's own trace and a modified client can pass it.
+  Wire field `binding_frame` unchanged.
+
+### 2026-11-01 — PUZZLE contract v2: record + submit landmark traces
+
+- When bio advertises `trace_contract: 'v2'` on puzzle-session CREATE
+  (`PUZZLE_TRACE_V2_ENABLED`, default OFF), `PuzzleStep` has each challenge record a
+  compact landmark trace (`puzzleTrace.ts` `PuzzleTraceRecorder`) and SUBMITs it, so the
+  server re-scores the gesture instead of trusting a client scalar. Fails closed when v2
+  is advertised but no trace was produced.
+- `FacePuzzle`: trace recording + a post-gesture return tail for turn/look (new i18n key
+  `biometricPuzzle.returnToCenter`, en + tr); `onBestFrame` passes the frame's trace
+  timestamp so the verdict can carry a `binding_frame` (binding-frame consistency check).
+- `HandGesturePuzzle`: records hand frames (null = no hand) and uses the server-issued
+  finger-count / math target (it previously used a client-random target while bio scored
+  against its own).
+- v1 sessions (no advertisement) keep byte-identical payloads. Tests:
+  `puzzleTrace.test.ts`, `HandGesturePuzzle.serverTarget.test.ts`,
+  `PuzzleStep.traceV2.test.tsx` (18 new).
+
 ### 2026-06-03 — Login resilience: SW cache headers + explicit "config unavailable" banner
 
 Two low-risk fixes for a confusing failure mode: when the dashboard couldn't reach
