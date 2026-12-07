@@ -35,6 +35,7 @@ allowed_root_files:
   - "nginx.conf"
   - "package-lock.json"
   - "package.json"
+  - "playwright.author-trial.config.ts"
   - "playwright.config.ts"
   - "tsconfig.json"
   - "tsconfig.node.json"
