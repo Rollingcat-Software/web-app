@@ -401,7 +401,9 @@ const server = createServer(async (req, res) => {
 
         json(res, 404, { code: 'NOT_FOUND', path })
     } catch (error) {
-        json(res, 500, { code: 'STUB_ERROR', message: String(error?.message ?? error) })
+        // eslint-disable-next-line no-console -- stub diagnostics stay server-side
+        console.error('[author-trial stub] request failed:', String(error?.message ?? error))
+        json(res, 500, { code: 'STUB_ERROR' })
     }
 })
 
