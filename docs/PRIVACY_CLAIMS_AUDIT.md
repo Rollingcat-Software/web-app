@@ -48,9 +48,10 @@ are not user-facing and were left as is.
   `/opt/projects/backups`. Still open: the Hetzner Cloud server snapshot
   `pre-shutdown-2026-09-17` (whole-server image, also holds other projects; deleted only from the
   Hetzner console by the owner). Remove the Hetzner sentence from `s7Body` once it is gone.
-- **Contact address (resolved 2026-12-07).** `privacy.s9Body` and `terms.s10Body` (EN and TR) use
-  `info@fivucsas.com`, the primary contact already published in `SECURITY.md`. The owner can swap
-  it in the two locale files if another mailbox should receive data-subject requests.
+- **Contact address (corrected 2026-12-08).** `info@fivucsas.com` has no mailbox, so a data-subject
+  request sent there would be lost (KVKK art. 11 and 13 require a working channel). `privacy.s9Body`
+  and `terms.s10Body` (EN and TR) and `SECURITY.md` now name `rollingcat.help@gmail.com`, the
+  owner's monitored mailbox. A domain alias that forwards to it can replace it later.
 - **Not verified:** the borg encryption mode (needs `sudo borg info /data/borg`; record the
   result in row 10 before claiming encryption), whether the off-site sync currently succeeds
   (`/data/offsite.log` is not readable as `developer`), whether rclone moves pruned files to the
