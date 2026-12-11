@@ -28,6 +28,40 @@ module.exports = {
     },
     overrides: [
         {
+            // The authors' bona fide session keeps landmark numbers only, never a
+            // picture: no canvas read-back, no image or video encoder, no recorder,
+            // and none of the engine pieces that crop a frame into a canvas
+            // (FrameProcessor's quality and liveness steps, the face cropper).
+            // `bonafide-trial/__tests__/noPixels.test.ts` scans the same folder.
+            files: ['src/features/bonafide-trial/**/*.ts', 'src/features/bonafide-trial/**/*.tsx', 'src/pages/BonafideTrialPage.tsx'],
+            excludedFiles: ['src/features/bonafide-trial/__tests__/**'],
+            rules: {
+                'no-restricted-properties': [
+                    'error',
+                    ...['getImageData', 'putImageData', 'toBlob', 'toDataURL', 'drawImage', 'captureStream', 'createImageBitmap', 'getContext'].map(
+                        (property) => ({ property, message: 'The bona fide session must never read pixels or draw frames (see docs/BONAFIDE_TRIAL.md).' }),
+                    ),
+                ],
+                'no-restricted-globals': [
+                    'error',
+                    ...['MediaRecorder', 'ImageCapture', 'createImageBitmap', 'OffscreenCanvas', 'ImageData', 'VideoFrame', 'ImageDecoder'].map(
+                        (name) => ({ name, message: 'The bona fide session must never capture or encode frames.' }),
+                    ),
+                ],
+                'no-restricted-imports': [
+                    'error',
+                    {
+                        patterns: [
+                            {
+                                group: ['**/FrameProcessor', '**/faceCropper', '**/faceCropGeometry', '**/image-utils', '**/useQualityAssessment'],
+                                message: 'These read or crop video pixels (or create a canvas); the bona fide session must not use them.',
+                            },
+                        ],
+                    },
+                ],
+            },
+        },
+        {
             // FE-H2: forbid raw `err.message` access in src/ app code so error
             // surfaces are forced through formatApiError(err, t). The helper
             // file itself and tests are exempt. Starts as `warn` to surface

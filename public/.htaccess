@@ -116,7 +116,7 @@ RewriteRule . /index.html [L]
     # disallows crawling them, Google can still "index without crawling" and list
     # them as discovered URLs. An HTTP-level X-Robots-Tag overrides the meta for
     # those paths and is the standard defence-in-depth signal.
-    <If "%{REQUEST_URI} =~ m#^/(users|tenants|roles|auth-flows|auth-sessions|devices|enrollments|enrollment|user-enrollment|biometric-tools|card-detection|face-search|voice-search|nfc-enrollment|audit-logs|analytics|verification-flows|verification-dashboard|verification-sessions|guests|my-profile|settings|models)#">
+    <If "%{REQUEST_URI} =~ m#^/(users|tenants|roles|auth-flows|auth-sessions|devices|enrollments|enrollment|user-enrollment|biometric-tools|card-detection|face-search|voice-search|nfc-enrollment|audit-logs|analytics|verification-flows|verification-dashboard|verification-sessions|guests|my-profile|settings|models|author-trial)#">
         Header set X-Robots-Tag "noindex, nofollow"
     </If>
 </IfModule>

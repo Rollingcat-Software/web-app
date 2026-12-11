@@ -2494,7 +2494,8 @@
     "privacy": "Gizlilik Politikası",
     "default": "FIVUCSAS",
     "devbench": "Cihaz hız ölçümü",
-    "authorTrial": "Yazar denemesi"
+    "authorTrial": "Yazar denemesi",
+    "authorTrialBonafide": "Yazar bona fide oturumu"
   },
   "enrollments": {
     "detailsTitle": "Kayıt Ayrıntıları",
@@ -2618,6 +2619,69 @@
     "technicalDetail": "Teknik ayrıntı: {{detail}}",
     "resend": "Sonuçları gönder",
     "sending": "Gönderiliyor..."
+  },
+  "bonafideTrial": {
+    "title": "Yazar bona fide oturumu",
+    "subtitle": "14 yüz hareketi, 4 tur, 56 deneme",
+    "privacyLine": "Hiçbir görüntü kaydedilmez ya da gönderilir; yalnızca landmark sayıları.",
+    "codeLabel": "Katılımcı kodu",
+    "codeHelp": "P1 ile P99 arası. Bir isim asla yazılmaz.",
+    "codeInvalid": "Kod P1 ... P99 biçiminde olmalı",
+    "consentTitle": "Öz-onam",
+    "consentDate": "Tarih: {{date}}",
+    "consentTick": "Okudum ve onam veriyorum",
+    "lightingLabel": "Işık",
+    "lighting": {
+      "daylight": "Gün ışığı",
+      "artificial": "Yapay ışık",
+      "mixed": "Karışık"
+    },
+    "cameraKindLabel": "Kamera",
+    "cameraKind": {
+      "laptop": "Dizüstü",
+      "usb": "USB"
+    },
+    "next": "Devam",
+    "openCamera": "Kamerayı aç",
+    "engineLoading": "Yüz modeli yükleniyor",
+    "cameraDenied": "Kamera izni verilmedi. Tarayıcının adres çubuğundan izin verip sayfayı yenile.",
+    "cameraUnavailable": "Kamera açılamadı. Teams, Zoom ya da başka bir sekme kamerayı tutuyor olabilir.",
+    "insecure": "Kamera için sayfa HTTPS ile açılmalı.",
+    "framing": {
+      "noFace": "Yüz görünmüyor",
+      "tooFar": "Yaklaş",
+      "tooClose": "Uzaklaş",
+      "offCenter": "Ortala",
+      "good": "Tamam"
+    },
+    "tips": {
+      "light": "Işık önden",
+      "noGlasses": "Güneş gözlüğü ve şapka yok",
+      "alone": "Kadrajda yalnız sen",
+      "distance": "50-70 cm"
+    },
+    "legendTitle": "14 hareket",
+    "legendNote": "Sol, senin solun: ekran ayna gibi gösterir.",
+    "ready": "Hazırım",
+    "round": "Tur {{n}} / {{total}}",
+    "extra": "Ek deneme",
+    "attemptOf": "{{n}} / {{total}}",
+    "void": "Teknik sorun (X)",
+    "voidHint": "Yalnız teknik sebeple: kadraja biri girdi, kamera dondu. Hareketi beğenmedin diye asla.",
+    "voided": "İptal, sonda tekrar gelecek",
+    "breakTitle": "Mola",
+    "continue": "Devam (BOŞLUK)",
+    "stop": "Erken bitir",
+    "stopAgain": "Emin misin? Tekrar bas",
+    "doneTitle": "Bitti, teşekkürler",
+    "doneStopped": "Erken bitirildi",
+    "download": "Dosyayı indir",
+    "downloaded": "İndirildi",
+    "sendFile": "Dosyayı oturum sorumlusuna gönder. Bu sayfa hiçbir şeyi sunucuya göndermedi.",
+    "excluded": "İptal edilen: {{n}}",
+    "total": "Toplam {{passed}} / {{total}}",
+    "leaveWarning": "Oturum dosyası henüz indirilmedi.",
+    "fileFailed": "Dosya hazırlanamadı"
   },
   "authorTrial": {
     "heroTitle": "Makale B · Yazar denemesi",

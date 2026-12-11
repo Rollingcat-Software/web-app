@@ -2494,7 +2494,8 @@
     "privacy": "Privacy Policy",
     "default": "FIVUCSAS",
     "devbench": "Device speed test",
-    "authorTrial": "Author trial"
+    "authorTrial": "Author trial",
+    "authorTrialBonafide": "Authors' bona fide session"
   },
   "enrollments": {
     "detailsTitle": "Enrollment Details",
@@ -2618,6 +2619,69 @@
     "technicalDetail": "Technical detail: {{detail}}",
     "resend": "Send results",
     "sending": "Sending..."
+  },
+  "bonafideTrial": {
+    "title": "Authors' bona fide session",
+    "subtitle": "14 face movements, 4 rounds, 56 attempts",
+    "privacyLine": "No image is ever stored or sent; only landmark numbers.",
+    "codeLabel": "Participant code",
+    "codeHelp": "P1 to P99. Never type a name.",
+    "codeInvalid": "The code must look like P1 ... P99",
+    "consentTitle": "Self-consent",
+    "consentDate": "Date: {{date}}",
+    "consentTick": "I have read it and I consent",
+    "lightingLabel": "Light",
+    "lighting": {
+      "daylight": "Daylight",
+      "artificial": "Artificial",
+      "mixed": "Mixed"
+    },
+    "cameraKindLabel": "Camera",
+    "cameraKind": {
+      "laptop": "Laptop",
+      "usb": "USB"
+    },
+    "next": "Continue",
+    "openCamera": "Open the camera",
+    "engineLoading": "Loading the face model",
+    "cameraDenied": "Camera permission was denied. Allow it from the address bar and reload the page.",
+    "cameraUnavailable": "The camera could not be opened. Teams, Zoom or another tab may be holding it.",
+    "insecure": "The page must be opened over HTTPS for the camera.",
+    "framing": {
+      "noFace": "No face in view",
+      "tooFar": "Come closer",
+      "tooClose": "Move back",
+      "offCenter": "Centre your face",
+      "good": "Good"
+    },
+    "tips": {
+      "light": "Light from the front",
+      "noGlasses": "No sunglasses or hat",
+      "alone": "Only you in view",
+      "distance": "50-70 cm"
+    },
+    "legendTitle": "14 movements",
+    "legendNote": "Left is your own left: the screen shows a mirror.",
+    "ready": "I am ready",
+    "round": "Round {{n}} / {{total}}",
+    "extra": "Extra attempt",
+    "attemptOf": "{{n}} / {{total}}",
+    "void": "Technical problem (X)",
+    "voidHint": "Only for a technical reason: someone entered the view, the camera froze. Never because you disliked the movement.",
+    "voided": "Voided, it will come again at the end",
+    "breakTitle": "Break",
+    "continue": "Continue (SPACE)",
+    "stop": "Finish early",
+    "stopAgain": "Sure? Press again",
+    "doneTitle": "Done, thank you",
+    "doneStopped": "Finished early",
+    "download": "Download the file",
+    "downloaded": "Downloaded",
+    "sendFile": "Send the file to the session lead. This page sent nothing to any server.",
+    "excluded": "Voided: {{n}}",
+    "total": "Total {{passed}} / {{total}}",
+    "leaveWarning": "The session file has not been downloaded yet.",
+    "fileFailed": "The file could not be prepared"
   },
   "authorTrial": {
     "heroTitle": "Paper B · Author trial",
