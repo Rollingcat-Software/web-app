@@ -18,7 +18,7 @@ const BONAFIDE_FORBIDDEN_NAMES = [
     // browser storage: nothing is kept in the browser
     'localStorage', 'sessionStorage', 'indexedDB',
 ]
-const BONAFIDE_MESSAGE = 'The bona fide session keeps landmark numbers only: it reads no pixels, records no frame, sends nothing and stores nothing in the browser (see docs/BONAFIDE_TRIAL.md).'
+const BONAFIDE_MESSAGE = 'The bona fide session keeps landmark numbers only: it reads no pixels, records no frame, sends no data and stores nothing in the browser (see docs/BONAFIDE_TRIAL.md).'
 
 module.exports = {
     root: true,
@@ -79,11 +79,11 @@ module.exports = {
                     },
                     {
                         selector: "MemberExpression[object.name='err'][property.name='message']",
-                        message: 'Use formatApiError(err, t) instead of raw err.message — see CLAUDE.md.',
+                        message: 'Use formatApiError(err, t) instead of raw err.message; see CLAUDE.md.',
                     },
                     {
                         selector: "MemberExpression[property.name='VITE_API_BASE_URL']",
-                        message: 'Do not read import.meta.env.VITE_API_BASE_URL directly. Import { config } from "@config/env" — see QUALITY_REVIEW_2026-05-01.md §P0-Q1.',
+                        message: 'Do not read import.meta.env.VITE_API_BASE_URL directly. Import { config } from "@config/env"; see QUALITY_REVIEW_2026-05-01.md, P0-Q1.',
                     },
                 ],
             },

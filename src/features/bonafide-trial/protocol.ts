@@ -6,12 +6,27 @@
  * (`paper-B-puzzle-pad/bench/bonafide/PROTOCOL.md`); the schedule test pins the
  * values that decide the challenge order against the Python itself.
  */
+import { MEDIAPIPE_FACE_MODEL_URL, MEDIAPIPE_VISION_BUNDLE_URL, MEDIAPIPE_WASM_URL } from '@/config/cdn'
 
 export const FILE_SCHEMA = 'fivtrial/1'
 export const SESSION_SCHEMA = 'fivtrial-session/1'
 export const ATTEMPT_SCHEMA = 'fivtrial-attempt/1'
 export const SCHEDULE_SCHEMA = 'bonafide-schedule/1'
 export const TOOL_VERSION = 'fivtrial-web/1'
+
+/**
+ * Version of the consent text the participant ticks (`bonafideTrial.consent.*` in
+ * the i18n catalogue). It is recorded in the session file; bump it when the wording changes.
+ */
+export const CONSENT_VERSION = 'fivtrial-consent/2'
+
+/** The three consent paragraphs; `code` and `hosts` are filled in when they are shown. */
+export const CONSENT_KEYS = ['bonafideTrial.consent.p1', 'bonafideTrial.consent.p2', 'bonafideTrial.consent.p3'] as const
+
+/** The hosts the face model and its runtime come from: the same URLs the engine loads. */
+export const CONSENT_HOSTS: readonly string[] = [
+    ...new Set([MEDIAPIPE_VISION_BUNDLE_URL, MEDIAPIPE_WASM_URL, MEDIAPIPE_FACE_MODEL_URL].map((u) => new URL(u).hostname)),
+]
 
 /** Seconds are the protocol's unit; the browser works in milliseconds. */
 export const COUNTDOWN_MS = 3_000
@@ -61,27 +76,3 @@ export const LANDMARKER_OPTIONS = {
  * from the Python so the converter can refuse a file made for another contract.
  */
 export const ATTACK_CONTRACT_SHA256 = '6215ba1ce52d461ced3c16c15a1bfcf1cba97e6ba62e0ec66a219d64439ac956'
-
-/**
- * The self-consent text of `TALIMAT_TR.md`, the only wording the participant
- * confirms. The name field of the paper form is replaced by the pseudonymous
- * code, the closing paragraph names the one file the page produces. The text
- * is hashed into the session file, so a changed wording is visible.
- */
-export function consentText(code: string): string[] {
-    return [
-        `Ben, ${code} kodlu yazar, 8 Aralık 2026 tarihli yazarlar arası bona fide oturum protokolünü okudum. ` +
-            'Kendi bilgisayarımdaki kameranın önünde Puzzle yüz hareketlerini yapacağımı; görüntümün ' +
-            'yalnızca bellekte işlenip hiçbir video, fotoğraf ya da kare kaydedilmeyeceğini; yalnızca ' +
-            'takma ad kodumun, deneme sırasının, istenen hareketin, geçti/kaldı sonucunun ve ret ' +
-            'nedeninin, sürelerin, yüz landmark dizilerimin ve pasif dedektör skorlarının ' +
-            'kaydedileceğini; landmark dizilerimin denetimli yerel arşivde saklanıp depoya, Zenodo\'ya ' +
-            'veya kamuya verilmeyeceğini; makalede yalnızca toplu sayıların yazarlarla yapılmış ' +
-            'betimleyici bir deneme olarak raporlanacağını biliyor ve buna onam veriyorum. Bu verilerin ' +
-            'makalenin ilk yayınından 24 ay sonra ve her durumda en geç 31 Aralık 2028\'de (hangisi ' +
-            'önceyse) silineceğini, arşivin yılda bir gözden geçirileceğini ve çekilirsem bana ait tüm ' +
-            'kayıtların hemen silineceğini biliyorum.',
-        'Bu sayfa hiçbir şeyi sunucuya göndermez; oturum sonunda inen tek dosyayı yalnızca oturum ' +
-            'sorumlusuna ileteceğim. Bu oturumda pasif dedektör skorları üretilmez.',
-    ]
-}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Box } from '@mui/material'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 
 const R = 46
 const C = 2 * Math.PI * R
@@ -64,6 +65,8 @@ export function CountdownRing({ seconds }: { seconds: number }) {
 /** The tick, the cross, or the grey slash of a voided attempt. */
 export function VerdictMark({ kind, size = 140 }: { kind: 'pass' | 'fail' | 'void'; size?: number }) {
     const reduce = useReducedMotion()
+    const { t } = useTranslation()
+    const label = t(`bonafideTrial.verdict.${kind}`)
     const color = kind === 'pass' ? '#34d399' : kind === 'fail' ? '#f87171' : '#9ca3af'
     const draw = (delay: number) => ({
         initial: reduce ? false : { pathLength: 0 },
@@ -71,7 +74,7 @@ export function VerdictMark({ kind, size = 140 }: { kind: 'pass' | 'fail' | 'voi
         transition: { duration: 0.35, delay },
     })
     return (
-        <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={kind} data-verdict={kind}>
+        <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={label} data-verdict={kind}>
             <circle cx="50" cy="50" r="44" fill="none" stroke={color} strokeWidth="5" opacity={0.35} />
             {kind === 'pass' && (
                 <motion.path d="M 27 52 L 44 68 L 74 34" fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" {...draw(0)} />

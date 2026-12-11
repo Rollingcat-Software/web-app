@@ -2662,6 +2662,7 @@
     },
     "legendTitle": "14 movements",
     "legendNote": "Left is your own left: the screen shows a mirror.",
+    "legendCross": "No retry; a cross is also a result: it is recorded, and the next attempt follows.",
     "ready": "I am ready",
     "round": "Round {{n}} / {{total}}",
     "extra": "Extra attempt",
@@ -2677,11 +2678,26 @@
     "doneStopped": "Finished early",
     "download": "Download the file",
     "downloaded": "Downloaded",
-    "sendFile": "Send the file to the session lead. This page sent nothing to any server.",
+    "sendFile": "Hand the file to the session lead in person, on a USB stick or as an encrypted zip. No email attachment and no cloud share. Delete your copy once the session lead confirms receipt.",
     "excluded": "Voided: {{n}}",
     "total": "Total {{passed}} / {{total}}",
     "leaveWarning": "The session file has not been downloaded yet.",
-    "fileFailed": "The file could not be prepared"
+    "fileFailed": "The file could not be prepared",
+    "retry": "Try again",
+    "verdict": {
+      "pass": "Passed",
+      "fail": "Failed",
+      "void": "Voided"
+    },
+    "announce": {
+      "countdown": "Get ready: {{title}} in 3 seconds",
+      "capture": "Now: {{title}}"
+    },
+    "consent": {
+      "p1": "I, the author with code {{code}}, have read the bona fide session protocol dated 8 December 2026. I agree to perform the Puzzle face movements in front of the camera of my own computer. My image is processed only in this device's memory. No photo, video or frame is saved, and no image or face-landmark data leaves this device.",
+      "p2": "Recorded: my pseudonymous code, the attempt order, the requested movement, the pass or fail result and the reason for a rejection, the timings, my face landmark sequences (the numeric positions of face points) and, per attempt, how many frames the camera timed itself. The landmark sequences are kept in a supervised local archive and are not given to a repository, to Zenodo or to the public. The paper reports only aggregate numbers, as a descriptive trial with the authors.",
+      "p3": "The face model and its runtime are downloaded from third-party hosts: {{hosts}}. These requests only retrieve the files; my image and face data are not sent with them. I know these data are deleted 24 months after the paper's first publication and in any case by 31 December 2028 at the latest (whichever is earlier), that the archive is reviewed yearly, and that if I withdraw, all my records are deleted at once. I give my consent to this."
+    }
   },
   "authorTrial": {
     "heroTitle": "Paper B · Author trial",

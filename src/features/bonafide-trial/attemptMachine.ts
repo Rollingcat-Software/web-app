@@ -110,7 +110,7 @@ export type Action =
     | { type: 'void'; why: string; utc: string }
     | { type: 'verdictDone' }
     | { type: 'breakDone' }
-    | { type: 'stop' }
+    | { type: 'stop'; utc: string }
 
 export function landmarkKey(attempt: number): string {
     return `landmarks/a${String(attempt).padStart(3, '0')}.npz`
@@ -218,7 +218,8 @@ export function reduce(s: MachineState, a: Action): MachineState {
         }
 
         case 'void': {
-            if (s.phase !== 'capture' && s.phase !== 'countdown') return s
+            // A technical void is read only inside the window (capture.py reads the key there).
+            if (s.phase !== 'capture') return s
             const slot = s.slots[s.cursor]
             const row = excludedRow(s, slot, a.why, a.utc)
             // The same challenge, appended at the end, outside every round.
@@ -244,8 +245,15 @@ export function reduce(s: MachineState, a: Action): MachineState {
         case 'breakDone':
             return s.phase === 'break' ? { ...s, phase: 'countdown' } : s
 
-        case 'stop':
-            return s.phase === 'finished' ? s : { ...s, phase: 'finished', stopped: true }
+        case 'stop': {
+            if (s.phase === 'finished') return s
+            // A stop inside a window closes that attempt as an excluded row, reason "stopped".
+            if (s.phase === 'capture') {
+                const row = excludedRow(s, s.slots[s.cursor], 'stopped', a.utc)
+                return { ...s, rows: [...s.rows, row], lastRow: row, phase: 'finished', stopped: true }
+            }
+            return { ...s, phase: 'finished', stopped: true }
+        }
     }
 }
 

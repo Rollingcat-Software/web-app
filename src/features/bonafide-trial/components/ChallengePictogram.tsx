@@ -6,7 +6,8 @@
  * movement is wanted the same way in both tools.
  */
 import { motion, useReducedMotion } from 'framer-motion'
-import type { FaceChallengeName } from '../schedule'
+import { useTranslation } from 'react-i18next'
+import { CHALLENGE_I18N_KEY, type FaceChallengeName } from '../schedule'
 
 const INK = '#e8e8ef'
 const HOT = '#fbbf24'
@@ -114,6 +115,8 @@ function Arrow({ x, y, dir }: { x: number; y: number; dir: 'left' | 'right' | 'u
 
 export default function ChallengePictogram({ challenge, size = 200 }: Props) {
     const reduce = useReducedMotion()
+    const { t } = useTranslation()
+    const label = t(`biometricPuzzle.puzzles.${CHALLENGE_I18N_KEY[challenge]}.title`)
     const hot = new Set<Hot>()
     let eyes: [Parameters<typeof Eye>[0]['blink'], Parameters<typeof Eye>[0]['blink']] = ['none', 'none']
     let brows: [boolean, boolean] = [false, false]
@@ -197,7 +200,7 @@ export default function ChallengePictogram({ challenge, size = 200 }: Props) {
             width={size}
             height={size}
             role="img"
-            aria-label={challenge}
+            aria-label={label}
             data-challenge={challenge}
         >
             {arrows}

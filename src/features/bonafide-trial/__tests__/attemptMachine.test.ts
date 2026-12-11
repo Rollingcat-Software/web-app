@@ -82,9 +82,11 @@ describe('attempt state machine', () => {
         expect(currentSlot(s)?.attempt).toBe(1)
     })
 
-    it('can void in the countdown but not after the verdict', () => {
-        const a = reduce(fresh(), { type: 'void', why: 'operator_void', utc: UTC })
-        expect(a.rows).toHaveLength(1)
+    it('voids only inside the capture window, not in the countdown or after the verdict', () => {
+        const before = fresh()
+        expect(reduce(before, { type: 'void', why: 'operator_void', utc: UTC })).toBe(before)
+        const inWindow = run(fresh(), { type: 'countdownDone' }, { type: 'void', why: 'operator_void', utc: UTC })
+        expect(inWindow.rows).toHaveLength(1)
         const submitted = run(fresh(), { type: 'countdownDone' }, { type: 'captureDone', result: result(true), utc: UTC })
         expect(reduce(submitted, { type: 'void', why: 'operator_void', utc: UTC })).toBe(submitted)
     })
@@ -130,11 +132,19 @@ describe('attempt state machine', () => {
     })
 
     it('stops early without claiming completeness', () => {
-        const s = reduce(play(fresh(), true), { type: 'stop' })
+        const s = reduce(play(fresh(), true), { type: 'stop', utc: UTC })
         expect(s.phase).toBe('finished')
         expect(s.stopped).toBe(true)
         expect(isComplete(s)).toBe(false)
         expect(reduce(s, { type: 'verdictDone' })).toBe(s)
+    })
+
+    it('a stop inside a window closes that attempt as excluded, reason stopped', () => {
+        const s = run(play(fresh(), true), { type: 'countdownDone' }, { type: 'stop', utc: UTC })
+        expect(s.rows).toHaveLength(2)
+        expect(s.rows[1]).toMatchObject({ outcome: 'EXCLUDED', excluded: true, exclusion: 'stopped' })
+        expect(s.phase).toBe('finished')
+        expect(s.stopped).toBe(true)
     })
 
     it('writes rows with the bench field names only', () => {

@@ -21,6 +21,8 @@ const META: SessionMeta = {
     consentDate: '2026-12-11',
     consentUtc: UTC,
     consentTextSha256: 'cd'.repeat(32),
+    consentVersion: 'fivtrial-consent/2',
+    consentLocale: 'tr',
     createdUtc: UTC,
     updatedUtc: UTC,
     lighting: 'artificial',
@@ -93,6 +95,8 @@ describe('session file', () => {
             contract_sha256: ATTACK_CONTRACT_SHA256,
             detectors: { status: 'off' },
             conditions: { lighting: 'artificial', camera: 'laptop' },
+            consent_version: 'fivtrial-consent/2',
+            consent_locale: 'tr',
         })
         expect(file.schedule.slots).toHaveLength(56)
         expect(file.session.schedule.sha256).toBe(file.schedule.sha256)

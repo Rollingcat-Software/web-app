@@ -17,7 +17,7 @@ import type {
   NormalizedLandmark,
   PixelLandmark,
 } from '../types';
-import { MEDIAPIPE_VISION_BUNDLE_URL, MEDIAPIPE_WASM_URL } from '../../../config/cdn';
+import { MEDIAPIPE_FACE_MODEL_URL, MEDIAPIPE_VISION_BUNDLE_URL, MEDIAPIPE_WASM_URL } from '../../../config/cdn';
 
 /**
  * CDN URL for the MediaPipe Tasks Vision WASM bundle.
@@ -35,11 +35,10 @@ const VISION_CDN_URL = MEDIAPIPE_VISION_BUNDLE_URL;
 const WASM_CDN_URL = MEDIAPIPE_WASM_URL;
 
 /**
- * Google Storage URL for the FaceLandmarker model.
+ * Google Storage URL for the FaceLandmarker model, from `src/config/cdn.ts`.
  * @see BIOMETRIC_ENGINE_ARCHITECTURE.md Section 5e, lines 700-713
  */
-const MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const MODEL_URL = MEDIAPIPE_FACE_MODEL_URL;
 
 export class FaceDetector implements IFaceDetector {
   /**

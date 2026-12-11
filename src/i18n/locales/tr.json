@@ -2662,6 +2662,7 @@
     },
     "legendTitle": "14 hareket",
     "legendNote": "Sol, senin solun: ekran ayna gibi gösterir.",
+    "legendCross": "Tekrar yok; ✖ de bir sonuçtur: kaydedilir ve sıradaki denemeye geçilir.",
     "ready": "Hazırım",
     "round": "Tur {{n}} / {{total}}",
     "extra": "Ek deneme",
@@ -2677,11 +2678,26 @@
     "doneStopped": "Erken bitirildi",
     "download": "Dosyayı indir",
     "downloaded": "İndirildi",
-    "sendFile": "Dosyayı oturum sorumlusuna gönder. Bu sayfa hiçbir şeyi sunucuya göndermedi.",
+    "sendFile": "Dosyayı oturum sorumlusuna elden ver: USB bellekle ya da şifreli zip olarak. E-posta eki ve bulut paylaşımı yok. Sorumlu alındığını doğrulayınca kendi kopyanı sil.",
     "excluded": "İptal edilen: {{n}}",
     "total": "Toplam {{passed}} / {{total}}",
     "leaveWarning": "Oturum dosyası henüz indirilmedi.",
-    "fileFailed": "Dosya hazırlanamadı"
+    "fileFailed": "Dosya hazırlanamadı",
+    "retry": "Yeniden dene",
+    "verdict": {
+      "pass": "Geçti",
+      "fail": "Kaldı",
+      "void": "Geçersiz"
+    },
+    "announce": {
+      "countdown": "Hazır ol: {{title}}, 3 saniye sonra",
+      "capture": "Şimdi: {{title}}"
+    },
+    "consent": {
+      "p1": "Ben, {{code}} kodlu yazar, 8 Aralık 2026 tarihli yazarlar arası bona fide oturum protokolünü okudum. Kendi bilgisayarımdaki kameranın önünde Puzzle yüz hareketlerini yapmaya onay veriyorum. Görüntüm yalnızca bu cihazın belleğinde işlenir; hiçbir fotoğraf, video ya da kare kaydedilmez ve hiçbir görüntü ya da yüz noktası verisi bu cihazdan çıkmaz.",
+      "p2": "Kaydedilecek olanlar: takma ad kodum, deneme sırası, istenen hareket, geçti/kaldı sonucu ve ret nedeni, süreler, yüz landmark dizilerim (yüz noktalarının sayısal konumları) ve her denemede kaç karenin kameranın kendi zamanıyla alındığı bilgisi. Landmark dizilerim denetimli yerel arşivde saklanır; depoya, Zenodo'ya ya da kamuya verilmez. Makalede yalnızca toplu sayılar, yazarlarla yapılmış betimleyici bir deneme olarak raporlanır.",
+      "p3": "Yüz modeli ve çalıştırma kütüphanesi üçüncü taraf sunucularından indirilir: {{hosts}}. Bu istekler yalnızca dosyaları getirir; görüntüm ve yüz verilerim bu isteklerle gönderilmez. Bu verilerin makalenin ilk yayınından 24 ay sonra ve en geç 31 Aralık 2028'de (hangisi önceyse) silineceğini, arşivin yılda bir gözden geçirileceğini ve çekilirsem bana ait tüm kayıtların hemen silineceğini biliyorum; buna onam veriyorum."
+    }
   },
   "authorTrial": {
     "heroTitle": "Makale B · Yazar denemesi",

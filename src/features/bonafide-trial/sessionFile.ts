@@ -55,6 +55,8 @@ export interface SessionMeta {
     consentDate: string
     consentUtc: string
     consentTextSha256: string
+    consentVersion: string
+    consentLocale: string
     createdUtc: string
     updatedUtc: string
     lighting: Lighting | null
@@ -73,6 +75,8 @@ export interface SessionDocument {
     consent_date: string
     consent_utc: string
     consent_text_sha256: string
+    consent_version: string
+    consent_locale: string
     created_utc: string
     updated_utc: string
     window_s: number
@@ -143,6 +147,8 @@ export function buildSessionDocument(state: MachineState, meta: SessionMeta, sch
         consent_date: meta.consentDate,
         consent_utc: meta.consentUtc,
         consent_text_sha256: meta.consentTextSha256,
+        consent_version: meta.consentVersion,
+        consent_locale: meta.consentLocale,
         created_utc: meta.createdUtc,
         updated_utc: meta.updatedUtc,
         window_s: WINDOW_MS / 1000,

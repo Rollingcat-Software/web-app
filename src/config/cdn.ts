@@ -28,3 +28,10 @@ export const MEDIAPIPE_VISION_BUNDLE_URL = `${MEDIAPIPE_BASE}/vision_bundle.mjs`
 
 /** Base URL for the MediaPipe WASM fileset (FilesetResolver root). */
 export const MEDIAPIPE_WASM_URL = `${MEDIAPIPE_BASE}/wasm`;
+
+/**
+ * Google Storage URL of the FaceLandmarker model the engine loads (`FaceDetector.ts`).
+ * The bona fide consent names its host, so the URL lives here with the others.
+ */
+export const MEDIAPIPE_FACE_MODEL_URL =
+  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';

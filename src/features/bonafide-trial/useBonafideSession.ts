@@ -5,6 +5,7 @@
  * never reach React state, a network call or a canvas.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useBiometricEngine } from '@/lib/biometric-engine/hooks/useBiometricEngine'
 import {
     createMachine,
@@ -18,11 +19,11 @@ import {
     type MachineState,
 } from './attemptMachine'
 import { CameraError, closeCamera, openCamera } from './camera'
-import { downloadJson } from './download'
+import { saveSessionFile } from './download'
 import { FrameLoop } from './frameLoop'
 import { framingOf, type Framing } from './framing'
 import { hostFacts } from './hostInfo'
-import { COUNTDOWN_MS, VERDICT_MS, consentText } from './protocol'
+import { CONSENT_HOSTS, CONSENT_KEYS, CONSENT_VERSION, COUNTDOWN_MS, VERDICT_MS } from './protocol'
 import { SERVER_TO_ENGINE, isParticipantCode as validCode } from './schedule'
 import {
     buildFile,
@@ -39,6 +40,7 @@ import {
 import { sha256Hex } from './sha256'
 import type { LandmarkWindow } from './trace'
 import { captureWindow, type WindowHandle } from './windowCapture'
+import { holdScreen } from './wakeLock'
 
 export type Stage = 'welcome' | 'camera' | 'legend' | 'run' | 'done'
 export type CameraState = 'idle' | 'opening' | 'ready' | 'denied' | 'unavailable' | 'insecure'
@@ -48,8 +50,18 @@ const TROUBLE_VOIDS = 3
 /** How long the face must stay well framed before the participant may go on. */
 const FRAMING_STABLE_MS = 800
 
+/** What the participant ticked: the code it was given for, when, and the exact text shown. */
+interface ConsentRecord {
+    code: string
+    date: string
+    utc: string
+    locale: string
+    textSha256: string
+}
+
 export function useBonafideSession() {
     const { engine, isReady, isLoading, error: engineError } = useBiometricEngine()
+    const { t, i18n } = useTranslation()
 
     const [stage, setStage] = useState<Stage>('welcome')
     const [code, setCodeState] = useState('')
@@ -66,7 +78,7 @@ export function useBonafideSession() {
     const [downloaded, setDownloaded] = useState(false)
     const [stopArmed, setStopArmed] = useState(false)
 
-    const consentRef = useRef<{ date: string; utc: string } | null>(null)
+    const consentRef = useRef<ConsentRecord | null>(null)
     const createdUtcRef = useRef<string>('')
     const cameraFactsRef = useRef<CameraFacts | null>(null)
     const windowsRef = useRef(new Map<number, LandmarkWindow>())
@@ -79,13 +91,37 @@ export function useBonafideSession() {
     const trimmedCode = code.trim().toUpperCase()
     const codeValid = validCode(trimmedCode)
 
-    const setCode = useCallback((v: string) => setCodeState(v.toUpperCase().replace(/\s/g, '').slice(0, 3)), [])
-    const setConsent = useCallback((v: boolean) => {
-        setConsentState(v)
-        consentRef.current = v ? { date: isoLocalDate(), utc: utcStamp() } : null
+    // The three consent paragraphs in the language on screen, for the code typed (`P_` until it is valid).
+    const consentParagraphs = useMemo(
+        () => CONSENT_KEYS.map((key) => t(key, { code: codeValid ? trimmedCode : 'P_', hosts: CONSENT_HOSTS.join(', ') })),
+        [t, codeValid, trimmedCode],
+    )
+
+    // A consent belongs to the code it was given for: a changed code needs a new tick.
+    const setCode = useCallback((v: string) => {
+        const next = v.toUpperCase().replace(/\s/g, '')
+        setCodeState(next)
+        if (consentRef.current && consentRef.current.code !== next) {
+            consentRef.current = null
+            setConsentState(false)
+        }
     }, [])
+    const setConsent = useCallback(
+        (v: boolean) => {
+            setConsentState(v)
+            consentRef.current = v
+                ? {
+                      code: trimmedCode,
+                      date: isoLocalDate(),
+                      utc: utcStamp(),
+                      locale: i18n.language,
+                      textSha256: sha256Hex(consentParagraphs.join('\n')),
+                  }
+                : null
+        },
+        [trimmedCode, consentParagraphs, i18n.language],
+    )
     const consentDate = consent ? (consentRef.current?.date ?? isoLocalDate()) : isoLocalDate()
-    const consentParagraphs = useMemo(() => consentText(codeValid ? trimmedCode : 'P_'), [codeValid, trimmedCode])
 
     const dispatch = useCallback((a: Action) => setMachine((m) => (m ? reduce(m, a) : m)), [])
 
@@ -124,6 +160,31 @@ export function useBonafideSession() {
             streamRef.current = null
         }
     }, [])
+
+    // The screen stays on while the attempts run, where the browser allows it.
+    useEffect(() => {
+        if (stage !== 'run') return
+        let active = true
+        let release: () => void = () => undefined
+        const hold = () => {
+            release()
+            release = () => undefined
+            void holdScreen().then((r) => {
+                if (active) release = r
+                else r()
+            })
+        }
+        hold()
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') hold()
+        }
+        document.addEventListener('visibilitychange', onVisible)
+        return () => {
+            active = false
+            document.removeEventListener('visibilitychange', onVisible)
+            release()
+        }
+    }, [stage])
 
     useEffect(() => {
         if (!video) return
@@ -174,6 +235,8 @@ export function useBonafideSession() {
 
     const begin = useCallback(() => {
         if (!validCode(trimmedCode)) return
+        // The page starts only after the tick for this very code.
+        if (consentRef.current?.code !== trimmedCode) return
         const now = new Date()
         const session = sessionId(trimmedCode, now)
         createdUtcRef.current = utcStamp(now)
@@ -248,12 +311,10 @@ export function useBonafideSession() {
     }, [stage])
 
     // ---------------------------------------------------------------- controls
+    // A technical void is read only inside the window, as the bench reads it (capture.py).
     const voidAttempt = useCallback(() => {
-        const m = machine
-        if (!m) return
-        if (m.phase === 'capture' && handleRef.current) handleRef.current.void('operator_void')
-        else if (m.phase === 'countdown') dispatch({ type: 'void', why: 'operator_void', utc: utcStamp() })
-    }, [machine, dispatch])
+        if (machine?.phase === 'capture' && handleRef.current) handleRef.current.void('operator_void')
+    }, [machine])
 
     const continueAfterBreak = useCallback(() => {
         if (machine?.phase === 'break') dispatch({ type: 'breakDone' })
@@ -267,19 +328,22 @@ export function useBonafideSession() {
             return
         }
         handleRef.current?.cancel()
-        dispatch({ type: 'stop' })
+        dispatch({ type: 'stop', utc: utcStamp() })
     }, [stopArmed, dispatch])
 
     // ------------------------------------------------------------------ result
     const built = useMemo<{ file: FivTrialFile } | { error: true } | null>(() => {
         if (stage !== 'done' || !machine) return null
+        const consentInfo = consentRef.current
+        if (!consentInfo || consentInfo.code !== machine.participant) return { error: true }
         try {
-            const consentInfo = consentRef.current ?? { date: isoLocalDate(), utc: utcStamp() }
             return {
                 file: buildFile(machine, windowsRef.current, {
                     consentDate: consentInfo.date,
                     consentUtc: consentInfo.utc,
-                    consentTextSha256: sha256Hex(consentText(machine.participant).join('\n')),
+                    consentTextSha256: consentInfo.textSha256,
+                    consentVersion: CONSENT_VERSION,
+                    consentLocale: consentInfo.locale,
                     createdUtc: createdUtcRef.current,
                     updatedUtc: utcStamp(),
                     lighting,
@@ -296,8 +360,7 @@ export function useBonafideSession() {
 
     const download = useCallback(() => {
         if (!built || !('file' in built)) return
-        downloadJson(fileName(built.file.session.session), serialize(built.file))
-        setDownloaded(true)
+        void saveSessionFile(fileName(built.file.session.session), serialize(built.file)).then(() => setDownloaded(true))
     }, [built])
 
     // The file is the only copy of the session: warn before the tab closes without it.

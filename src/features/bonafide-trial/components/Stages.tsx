@@ -30,6 +30,8 @@ import { CountdownRing, FillRing, VerdictMark } from './Rings'
 type Session = ReturnType<typeof useBonafideSession>
 
 const AMBER = '#fbbf24'
+/** Visually hidden, still read by screen readers. */
+const SR_ONLY = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } as const
 
 function useTitle() {
     const { t } = useTranslation()
@@ -49,7 +51,7 @@ function PrivacyLine() {
 // ---------------------------------------------------------------------------
 
 export function WelcomeStage({ s }: { s: Session }) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const lightingIcons = { daylight: <WbSunny />, artificial: <EmojiObjects />, mixed: <Brightness6 /> } as const
     const cameraIcons = { laptop: <LaptopMac />, usb: <Usb /> } as const
     return (
@@ -71,7 +73,7 @@ export function WelcomeStage({ s }: { s: Session }) {
                     onChange={(e) => s.setCode(e.target.value)}
                     error={s.code !== '' && !s.codeValid}
                     helperText={s.code !== '' && !s.codeValid ? t('bonafideTrial.codeInvalid') : t('bonafideTrial.codeHelp')}
-                    inputProps={{ maxLength: 3, autoCapitalize: 'characters', autoComplete: 'off', 'aria-label': t('bonafideTrial.codeLabel') }}
+                    inputProps={{ autoCapitalize: 'characters', autoComplete: 'off', 'aria-label': t('bonafideTrial.codeLabel') }}
                     autoFocus
                 />
                 <Stack direction="row" spacing={1}>
@@ -86,7 +88,7 @@ export function WelcomeStage({ s }: { s: Session }) {
                     {t('bonafideTrial.consentTitle')}
                 </Typography>
                 <Box
-                    lang="tr"
+                    lang={i18n.language}
                     sx={{ maxHeight: 220, overflow: 'auto', p: 2, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.05)', fontSize: 13.5, lineHeight: 1.55 }}
                     tabIndex={0}
                 >
@@ -194,6 +196,11 @@ export function CameraStage({ s }: { s: Session }) {
                     {message}
                 </Typography>
             )}
+            {s.engineError && (
+                <Button variant="outlined" color="inherit" onClick={() => window.location.reload()}>
+                    {t('bonafideTrial.retry')}
+                </Button>
+            )}
             {opened && (
                 <Chip
                     label={t(`bonafideTrial.framing.${s.framing === 'loading' ? 'noFace' : s.framing}`)}
@@ -236,6 +243,9 @@ export function LegendStage({ s }: { s: Session }) {
             <Typography variant="body2" color="text.secondary" textAlign="center">
                 {t('bonafideTrial.legendNote')}
             </Typography>
+            <Typography variant="body2" color="text.secondary" textAlign="center">
+                {t('bonafideTrial.legendCross')}
+            </Typography>
             <Button variant="contained" size="large" color="warning" onClick={s.begin}>
                 {t('bonafideTrial.ready')}
             </Button>
@@ -254,6 +264,13 @@ export function RunStage({ s }: { s: Session }) {
     const extra = slot.attempt >= m.scheduledCount
     const phase = m.phase
     const last = m.lastRow
+    // What a screen reader hears as the attempt moves on: the countdown, the window, the verdict.
+    const announce =
+        phase === 'countdown' || phase === 'capture'
+            ? t(`bonafideTrial.announce.${phase}`, { title: title(slot.challenge) })
+            : phase === 'verdict' && last
+              ? t(`bonafideTrial.verdict.${last.excluded ? 'void' : last.passed ? 'pass' : 'fail'}`)
+              : ''
 
     return (
         <Stack spacing={2.5} alignItems="center" sx={{ width: '100%', maxWidth: 640 }}>
@@ -261,6 +278,10 @@ export function RunStage({ s }: { s: Session }) {
                 <Chip size="small" label={extra ? t('bonafideTrial.extra') : t('bonafideTrial.round', { n: slot.round + 1, total: m.rounds })} />
                 <Chip size="small" variant="outlined" label={t('bonafideTrial.attemptOf', { n: Math.min(m.cursor + 1, m.slots.length), total: m.slots.length })} />
             </Stack>
+
+            <Box role="status" aria-live="polite" sx={SR_ONLY}>
+                {announce}
+            </Box>
 
             <AnimatePresence mode="wait">
                 {phase === 'break' ? (
@@ -321,7 +342,7 @@ export function RunStage({ s }: { s: Session }) {
                     color="inherit"
                     size="small"
                     onClick={s.voidAttempt}
-                    disabled={phase !== 'capture' && phase !== 'countdown'}
+                    disabled={phase !== 'capture'}
                     title={t('bonafideTrial.voidHint')}
                 >
                     {t('bonafideTrial.void')}
