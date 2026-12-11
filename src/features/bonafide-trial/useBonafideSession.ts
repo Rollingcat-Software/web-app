@@ -73,6 +73,8 @@ export function useBonafideSession() {
     const loopRef = useRef<FrameLoop | null>(null)
     const handleRef = useRef<WindowHandle | null>(null)
     const streamRef = useRef<MediaStream | null>(null)
+    // False once the page is left: a camera that finishes opening after that is released at once.
+    const mountedRef = useRef(false)
 
     const trimmedCode = code.trim().toUpperCase()
     const codeValid = validCode(trimmedCode)
@@ -96,25 +98,32 @@ export function useBonafideSession() {
         setCameraState('opening')
         try {
             const cam = await openCamera()
+            if (!mountedRef.current) {
+                // The page was left while the camera was opening: give the camera back at once.
+                closeCamera(cam.stream)
+                return
+            }
             streamRef.current = cam.stream
             cameraFactsRef.current = cam.facts
             cam.stream.getVideoTracks()[0]?.addEventListener('ended', () => setCameraState('unavailable'))
             setStream(cam.stream)
             setCameraState('ready')
         } catch (e) {
+            if (!mountedRef.current) return
             setCameraState(e instanceof CameraError && e.reason === 'denied' ? 'denied' : 'unavailable')
         }
     }, [])
 
     // The camera belongs to the page: always released on leave.
-    useEffect(
-        () => () => {
+    useEffect(() => {
+        mountedRef.current = true
+        return () => {
+            mountedRef.current = false
             handleRef.current?.cancel()
             closeCamera(streamRef.current)
             streamRef.current = null
-        },
-        [],
-    )
+        }
+    }, [])
 
     useEffect(() => {
         if (!video) return
