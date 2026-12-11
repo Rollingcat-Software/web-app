@@ -52,7 +52,11 @@ export function measuredFps(t: ArrayLike<number>, n: number = t.length): number 
     return span > 0 ? ((n - 1) * 1000) / span : 0
 }
 
-/** One coordinate as int16 in 1e-4 units, clamped, as the web trace's `q()`; a value that is not a number is 0. */
+/**
+ * One coordinate as int16 in 1e-4 units, clamped, as the web trace's `q()`; a value that is
+ * not a number is 0. Rounds half up (Math.round). A converter that recomputes int16 from
+ * floats must use floor(x * 1e4 + 0.5), not numpy's round-half-to-even.
+ */
 export function quantiseCoordinate(v: number): number {
     if (!Number.isFinite(v)) return 0
     const n = Math.round(v * LANDMARK_SCALE)

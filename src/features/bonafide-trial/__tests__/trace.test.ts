@@ -33,7 +33,7 @@ function fixtureWindow() {
 }
 
 describe('landmark arrays', () => {
-    it('hash like the documented numpy expression (value computed with numpy, int16 landmarks)', () => {
+    it('hash matches the byte layout documented on landmarkSha256 (int16 landmarks)', () => {
         const w = fixtureWindow()
         expect(w.fps).toBeCloseTo(30.075187969924812, 12)
         expect(landmarkSha256(w)).toBe('4724eab029064e18911128b2fe0697e9910930c7c935e131905f054ca1a36544')

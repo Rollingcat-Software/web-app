@@ -57,7 +57,7 @@ export const PARTICIPANT_RE = /^P[1-9][0-9]?$/
  */
 export const MIN_WINDOW_FRAMES = 12
 
-/** Camera constraints of the web client's face puzzle (`FacePuzzle.tsx`). */
+/** Camera constraints requested for the session video. */
 export const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
     video: {
         facingMode: 'user',
@@ -67,8 +67,8 @@ export const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
 }
 
 /**
- * The FaceLandmarker options of the web client (`FaceDetector.ts`), recorded in
- * the session file. The bench tool runs the same options (`bx7/landmarks.py`).
+ * The FaceLandmarker options the bench's `capture.py` uses, which it names as the
+ * web client's (`bx7.landmarks.extract`); recorded in the session file.
  */
 export const LANDMARKER_OPTIONS = {
     num_faces: 1,
@@ -80,7 +80,7 @@ export const LANDMARKER_OPTIONS = {
 } as const
 
 /**
- * The attack battery's contract hash (`bx7.challenges.contract_hash()`), copied
- * from the Python so the converter can refuse a file made for another contract.
+ * The attack battery's contract hash: what `bx7.challenges.contract_hash()` returns,
+ * which the bench's `capture.py` records as `contract_sha256`.
  */
 export const ATTACK_CONTRACT_SHA256 = '6215ba1ce52d461ced3c16c15a1bfcf1cba97e6ba62e0ec66a219d64439ac956'
