@@ -71,7 +71,9 @@ function Mouth({ kind }: { kind: 'neutral' | 'smile' | 'open' }) {
                 cx={0}
                 cy={38}
                 rx={14}
+                ry={reduce ? 14 : 2}
                 fill={HOT}
+                initial={{ ry: reduce ? 14 : 2 }}
                 animate={reduce ? { ry: 14 } : { ry: [2, 15, 15, 2, 2] }}
                 transition={{ duration: 2, ...LOOP }}
             />
@@ -87,6 +89,7 @@ function Mouth({ kind }: { kind: 'neutral' | 'smile' | 'open' }) {
                 strokeWidth={5}
                 fill="none"
                 strokeLinecap="round"
+                initial={{ d: reduce ? smile : neutral }}
                 animate={reduce ? { d: smile } : { d: [neutral, smile, smile, neutral, neutral] }}
                 transition={{ duration: 2, ...LOOP }}
             />
