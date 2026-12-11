@@ -28,6 +28,19 @@ const FORBIDDEN_WORDS = [
     'VideoFrame',
     'ImageDecoder',
     'getContext',
+    // the network and browser storage: nothing leaves the device, nothing is kept in the browser
+    'fetch',
+    'XMLHttpRequest',
+    'WebSocket',
+    'EventSource',
+    'sendBeacon',
+    'RTCPeerConnection',
+    'localStorage',
+    'sessionStorage',
+    'indexedDB',
+    // encoders that could turn frames into a file
+    'MediaStreamTrackProcessor',
+    'VideoEncoder',
 ]
 /** Modules that crop a frame into a canvas or read pixels back. */
 const FORBIDDEN_IMPORTS = ['FrameProcessor', 'faceCropper', 'faceCropGeometry', 'image-utils', 'useQualityAssessment']
@@ -77,6 +90,24 @@ describe('no frame is ever kept', () => {
         expect(violationsIn('new Blob([text])', 'src/download.ts')).toEqual([])
         // a comment that merely names an API is not a use of it
         expect(violationsIn('// never call getImageData here\n/* toBlob */ const a = 1', 'x.ts')).toEqual([])
+    })
+
+    it('catches each network, storage, encoder and canvas API by name', () => {
+        const planted: Array<[string, string]> = [
+            ['fetch', "await fetch('/api/upload', { method: 'POST', body: frame })"],
+            ['XMLHttpRequest', 'const xhr = new XMLHttpRequest()'],
+            ['WebSocket', "const ws = new WebSocket('wss://example.test')"],
+            ['EventSource', "const es = new EventSource('/events')"],
+            ['sendBeacon', "navigator.sendBeacon('/log', frame)"],
+            ['RTCPeerConnection', 'const pc = new RTCPeerConnection()'],
+            ['localStorage', "localStorage.setItem('code', 'P1')"],
+            ['sessionStorage', "sessionStorage.setItem('code', 'P1')"],
+            ['indexedDB', "indexedDB.open('trial')"],
+            ['MediaStreamTrackProcessor', 'const reader = new MediaStreamTrackProcessor({ track }).readable'],
+            ['VideoEncoder', 'const encoder = new VideoEncoder({ output, error })'],
+            ['canvas element', "document.createElement('canvas')"],
+        ]
+        for (const [name, code] of planted) expect(violationsIn(code, 'x.ts')).toEqual([`x.ts: ${name}`])
     })
 
     it('reads the video only through the detector: the loop never touches a frame itself', () => {
