@@ -8,7 +8,7 @@
  */
 import { MEDIAPIPE_FACE_MODEL_URL, MEDIAPIPE_VISION_BUNDLE_URL, MEDIAPIPE_WASM_URL } from '@/config/cdn'
 
-export const FILE_SCHEMA = 'fivtrial/1'
+export const FILE_SCHEMA = 'fivtrial/2'
 export const SESSION_SCHEMA = 'fivtrial-session/1'
 export const ATTEMPT_SCHEMA = 'fivtrial-attempt/1'
 export const SCHEDULE_SCHEMA = 'bonafide-schedule/1'
@@ -27,6 +27,14 @@ export const CONSENT_KEYS = ['bonafideTrial.consent.p1', 'bonafideTrial.consent.
 export const CONSENT_HOSTS: readonly string[] = [
     ...new Set([MEDIAPIPE_VISION_BUNDLE_URL, MEDIAPIPE_WASM_URL, MEDIAPIPE_FACE_MODEL_URL].map((u) => new URL(u).hostname)),
 ]
+
+/**
+ * Landmarks are stored as int16 in units of 1e-4 of a normalised image coordinate,
+ * clamped to +-LANDMARK_ABS_MAX (+-2.0). These are the web trace's units
+ * (`biometric-puzzles/puzzleTrace.ts`, COORD_SCALE and COORD_ABS_MAX).
+ */
+export const LANDMARK_SCALE = 1e4
+export const LANDMARK_ABS_MAX = 20_000
 
 /** Seconds are the protocol's unit; the browser works in milliseconds. */
 export const COUNTDOWN_MS = 3_000

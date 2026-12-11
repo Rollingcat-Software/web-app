@@ -102,6 +102,7 @@ export function captureWindow(opts: WindowOptions): WindowHandle {
         recorder.push(
             t,
             f.face ? { landmarks: f.face.landmarks478, matrixColumnMajor: f.face.transformationMatrix } : null,
+            f.capturedByCamera,
         )
         processing += f.processMs
         if (f.face && f.pose) judge.feed(t, f.face.landmarks478, f.pose.yaw, f.pose.pitch)

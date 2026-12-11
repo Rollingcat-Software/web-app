@@ -6,10 +6,11 @@ import {
     encodeLandmarks,
     landmarkSha256,
     measuredFps,
+    quantiseCoordinate,
     type FaceFrame,
 } from '../trace'
 
-/** Frame `i` of the cross-check fixture: exactly representable in float32. */
+/** Frame `i` of the cross-check fixture: exactly representable in binary. */
 function fixtureFace(i: number): FaceFrame {
     const landmarks = Array.from({ length: LANDMARK_COUNT }, (_, k) => ({
         x: (i * 1000 + k * 3) / 4096,
@@ -32,16 +33,16 @@ function fixtureWindow() {
 }
 
 describe('landmark arrays', () => {
-    it('hash like the documented numpy expression (value computed with numpy)', () => {
+    it('hash like the documented numpy expression (value computed with numpy, int16 landmarks)', () => {
         const w = fixtureWindow()
         expect(w.fps).toBeCloseTo(30.075187969924812, 12)
-        expect(landmarkSha256(w)).toBe('bd03258e4cff48c228f04f151dd35b5f6f408cf8257140018d0c18fcc3d03062')
+        expect(landmarkSha256(w)).toBe('4724eab029064e18911128b2fe0697e9910930c7c935e131905f054ca1a36544')
     })
 
-    it('store a frame without a face as a NaN row with ok false, like the bench', () => {
+    it('store a frame without a face as a zero landmark row with ok false, and NaN matrix bytes', () => {
         const w = fixtureWindow()
         expect(Array.from(w.ok)).toEqual([1, 1, 0])
-        expect(Number.isNaN(w.lm[2 * LANDMARK_COUNT * 3])).toBe(true)
+        expect(w.lm[2 * LANDMARK_COUNT * 3]).toBe(0)
         expect(Number.isNaN(w.mat[2 * 16 + 5])).toBe(true)
     })
 
@@ -53,21 +54,38 @@ describe('landmark arrays', () => {
         expect(w.mat[3 * 4 + 3]).toBe(15.5)
     })
 
-    it('hold landmarks at float32 precision and time at float64', () => {
+    it('quantise landmarks to int16 in 1e-4 units, clamped, and keep time at float64', () => {
         const rec = new WindowRecorder()
-        const x = 0.123456789012345
-        rec.push(12.3456789, { landmarks: Array.from({ length: LANDMARK_COUNT }, () => ({ x, y: x, z: x })), matrixColumnMajor: null })
+        const landmarks = Array.from({ length: LANDMARK_COUNT }, () => ({ x: 0.123456789, y: 5, z: -5 }))
+        rec.push(12.3456789, { landmarks, matrixColumnMajor: null })
         const w = rec.finish()
-        expect(w.lm[0]).toBe(Math.fround(x))
-        expect(w.lm[0]).not.toBe(x)
+        expect(w.lm[0]).toBe(1235)
+        expect(w.lm[1]).toBe(20000)
+        expect(w.lm[2]).toBe(-20000)
         expect(w.t[0]).toBe(12.3456789)
         expect(w.ok[0]).toBe(1)
     })
 
-    it('round-trip through the wire form', () => {
+    it('maps a value that is not a number to 0 and rounds half up, as the web trace does', () => {
+        expect(quantiseCoordinate(Number.NaN)).toBe(0)
+        expect(quantiseCoordinate(0.5)).toBe(5000)
+        expect(quantiseCoordinate(0.03125)).toBe(313)
+    })
+
+    it('counts the frames the camera timed itself', () => {
+        const rec = new WindowRecorder()
+        const face = fixtureFace(0)
+        rec.push(0, face, true)
+        rec.push(33, face, false)
+        rec.push(66, null, true)
+        expect(rec.finish().cameraFrames).toBe(2)
+    })
+
+    it('round-trip through the wire form, with lm as int16', () => {
         const w = fixtureWindow()
         const enc = encodeLandmarks(w)
         expect(Object.keys(enc).sort()).toEqual(['fps', 'height', 'lm', 'mat', 'ok', 't', 'width'])
+        expect(enc.lm.dtype).toBe('int16')
         expect(enc.lm.shape).toEqual([3, 478, 3])
         expect(enc.mat.shape).toEqual([3, 4, 4])
         expect(enc.t.b64).toBe('AAAAAAAAAAAAAAAAAKBAQAAAAAAAoFBA')

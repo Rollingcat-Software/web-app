@@ -39,7 +39,7 @@ function windowOf(seed: number): LandmarkWindow {
         rec.push(i * 33.3, {
             landmarks: Array.from({ length: LANDMARK_COUNT }, (_, k) => ({ x: (k + seed) / 1000, y: i / 10, z: 0.01 })),
             matrixColumnMajor: Array.from({ length: 16 }, (_, k) => k + i),
-        })
+        }, i % 2 === 0)
     }
     return rec.finish()
 }
@@ -83,7 +83,7 @@ describe('session file', () => {
         const { state, windows } = played()
         const file = buildFile(state, windows, META)
         expect(Object.keys(file)).toEqual(['schema', 'session', 'schedule', 'attempts', 'landmarks', 'summary'])
-        expect(file.schema).toBe('fivtrial/1')
+        expect(file.schema).toBe('fivtrial/2')
         expect(file.session).toMatchObject({
             session: '20261211-P3',
             participant: 'P3',
@@ -97,6 +97,7 @@ describe('session file', () => {
             conditions: { lighting: 'artificial', camera: 'laptop' },
             consent_version: 'fivtrial-consent/2',
             consent_locale: 'tr',
+            captured_by_camera_share: 0.6,
         })
         expect(file.schedule.slots).toHaveLength(56)
         expect(file.session.schedule.sha256).toBe(file.schedule.sha256)
@@ -128,7 +129,7 @@ describe('session file', () => {
 
     it('refuses a changed landmark array and a missing one', () => {
         const { state, windows } = played()
-        windows.get(0)!.lm[3] += 0.5
+        windows.get(0)!.lm[3] += 1
         expect(() => buildFile(state, windows, META)).toThrow(/changed since it was hashed/)
         windows.delete(0)
         expect(() => buildFile(state, windows, META)).toThrow(/no landmark data/)
@@ -164,6 +165,12 @@ describe('assertNoMedia', () => {
         const b = good()
         b.landmarks['landmarks/a000.npz'].lm.shape = [5, 480, 640]
         expect(() => assertNoMedia(b)).toThrow(/shape/)
+    })
+
+    it('refuses landmarks that are not stored as int16 (and ok that is not bool)', () => {
+        const a = good()
+        a.landmarks['landmarks/a000.npz'].lm.dtype = 'float32'
+        expect(() => assertNoMedia(a)).toThrow(/dtype/)
     })
 
     it('refuses a landmark entry that no submitted row owns, and an odd key name', () => {

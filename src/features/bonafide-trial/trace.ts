@@ -1,17 +1,21 @@
 /**
- * The landmark arrays of one attempt, at the precision the bench stores them.
+ * The landmark arrays of one attempt, in the form the trial file keeps them.
  *
- * The bench's `store.py` keeps, per attempt, exactly seven arrays
- * (`LANDMARK_KEYS`): `t` (float64 ms from the first frame), `lm` (float32,
- * n x 478 x 3), `mat` (float64, n x 4 x 4, the facial transformation matrix),
- * `ok` (bool, a face was tracked), `fps` (float64), `width` and `height`
- * (int64). A frame without a face is a NaN row with `ok` false. This module
- * builds the same arrays from the browser's FaceLandmarker output.
+ * The bench's `store.py` keeps, per attempt, exactly seven arrays (`LANDMARK_KEYS`):
+ * `t` (float64 ms from the first frame), `lm` (n x 478 x 3), `mat` (float64, n x 4 x 4,
+ * the facial transformation matrix), `ok` (bool, a face was tracked), `fps` (float64),
+ * `width` and `height` (int64). This module builds the same seven from the browser's
+ * FaceLandmarker output. Two choices keep the file small (format `fivtrial/2`, see
+ * `docs/BONAFIDE_TRIAL.md`): `lm` is int16 in units of 1e-4 of a normalised image
+ * coordinate where the bench keeps float32, and a frame without a face is a row of zeros
+ * in `lm` with `ok` 0, since an int16 array cannot hold NaN. The matrix keeps NaN for such
+ * a frame, as the bench does.
  *
- * Nothing here can hold a picture: the recorder accepts landmark numbers and a
- * time, never a video frame, and `trace.ts` imports no canvas or image API
- * (`noPixels.test.ts` enforces it for the whole feature).
+ * Nothing here can hold a picture: the recorder accepts landmark numbers and a time, never
+ * a video frame, and `trace.ts` imports no canvas or image API (`noPixels.test.ts` enforces
+ * it for the whole feature).
  */
+import { LANDMARK_ABS_MAX, LANDMARK_SCALE } from './protocol'
 import { sha256Hex } from './sha256'
 
 export const LANDMARK_COUNT = 478
@@ -22,12 +26,15 @@ const MAT_STRIDE = 16
 export interface LandmarkWindow {
     n: number
     t: Float64Array
-    lm: Float32Array
+    /** int16 landmarks in units of 1e-4 (see the module comment). */
+    lm: Int16Array
     mat: Float64Array
     ok: Uint8Array
     fps: number
     width: number
     height: number
+    /** Frames whose time is the camera's own capture clock (requestVideoFrameCallback). */
+    cameraFrames: number
 }
 
 /** One tracked face as the engine's detector returns it. */
@@ -45,11 +52,19 @@ export function measuredFps(t: ArrayLike<number>, n: number = t.length): number 
     return span > 0 ? ((n - 1) * 1000) / span : 0
 }
 
+/** One coordinate as int16 in 1e-4 units, clamped, as the web trace's `q()`; a value that is not a number is 0. */
+export function quantiseCoordinate(v: number): number {
+    if (!Number.isFinite(v)) return 0
+    const n = Math.round(v * LANDMARK_SCALE)
+    return Math.max(-LANDMARK_ABS_MAX, Math.min(LANDMARK_ABS_MAX, n))
+}
+
 export class WindowRecorder {
     private capacity = 160
     private n = 0
+    private cameraCount = 0
     private t = new Float64Array(this.capacity)
-    private lm = new Float32Array(this.capacity * LM_STRIDE)
+    private lm = new Int16Array(this.capacity * LM_STRIDE)
     private mat = new Float64Array(this.capacity * MAT_STRIDE)
     private ok = new Uint8Array(this.capacity)
     private width = 0
@@ -76,7 +91,7 @@ export class WindowRecorder {
         const cap = this.capacity * 2
         const t = new Float64Array(cap)
         t.set(this.t)
-        const lm = new Float32Array(cap * LM_STRIDE)
+        const lm = new Int16Array(cap * LM_STRIDE)
         lm.set(this.lm)
         const mat = new Float64Array(cap * MAT_STRIDE)
         mat.set(this.mat)
@@ -89,19 +104,23 @@ export class WindowRecorder {
         this.capacity = cap
     }
 
-    /** Record one processed frame at capture time `tMs` (ms from the window's first frame). */
-    push(tMs: number, face: FaceFrame | null): void {
+    /**
+     * Record one processed frame at capture time `tMs` (ms from the window's first frame).
+     * `capturedByCamera` marks a time taken from the camera's own clock.
+     */
+    push(tMs: number, face: FaceFrame | null, capturedByCamera = false): void {
         if (this.n >= this.capacity) this.grow()
         const i = this.n
         this.t[i] = tMs
+        if (capturedByCamera) this.cameraCount += 1
         const lmBase = i * LM_STRIDE
         const matBase = i * MAT_STRIDE
         if (face && face.landmarks.length >= LANDMARK_COUNT) {
             for (let k = 0; k < LANDMARK_COUNT; k++) {
                 const p = face.landmarks[k]
-                this.lm[lmBase + k * 3] = p.x
-                this.lm[lmBase + k * 3 + 1] = p.y
-                this.lm[lmBase + k * 3 + 2] = p.z ?? 0
+                this.lm[lmBase + k * 3] = quantiseCoordinate(p.x)
+                this.lm[lmBase + k * 3 + 1] = quantiseCoordinate(p.y)
+                this.lm[lmBase + k * 3 + 2] = quantiseCoordinate(p.z ?? 0)
             }
             const m = face.matrixColumnMajor
             for (let r = 0; r < 4; r++) {
@@ -112,7 +131,7 @@ export class WindowRecorder {
             }
             this.ok[i] = 1
         } else {
-            this.lm.fill(NaN, lmBase, lmBase + LM_STRIDE)
+            this.lm.fill(0, lmBase, lmBase + LM_STRIDE)
             this.mat.fill(NaN, matBase, matBase + MAT_STRIDE)
             this.ok[i] = 0
         }
@@ -132,6 +151,7 @@ export class WindowRecorder {
             fps: measuredFps(t, n),
             width: this.width,
             height: this.height,
+            cameraFrames: this.cameraCount,
         }
     }
 }
@@ -159,12 +179,13 @@ function scalarBytes(fps: number, width: number, height: number): Uint8Array {
 }
 
 /**
- * SHA-256 of an attempt's landmark data: the little-endian bytes of
- * `t` (f8), `lm` (f4), `mat` (f8), `ok` (u1), then `fps` (f8), `width` (i8) and
- * `height` (i8), in that order. In numpy:
- * `sha256(t.astype('<f8').tobytes() + lm.astype('<f4').tobytes() + mat.astype('<f8').tobytes()
+ * SHA-256 of an attempt's stored landmark data: the little-endian bytes of `t` (f8),
+ * `lm` (i2, the int16 values as stored), `mat` (f8), `ok` (u1), then `fps` (f8), `width`
+ * (i8) and `height` (i8), in that order. In numpy:
+ * `sha256(t.astype('<f8').tobytes() + lm.astype('<i2').tobytes() + mat.astype('<f8').tobytes()
  *         + ok.astype('u1').tobytes() + struct.pack('<dqq', fps, width, height))`.
- * Frame-count and shapes follow from the byte lengths and `lm`'s 478 x 3 layout.
+ * It covers the bytes exactly as the file stores them. The bench's `store.py` hashes the
+ * whole `.npz` file instead, so the two values differ by design.
  */
 export function landmarkSha256(w: LandmarkWindow): string {
     const parts = [
@@ -185,7 +206,7 @@ export function landmarkSha256(w: LandmarkWindow): string {
 }
 
 export interface EncodedArray {
-    dtype: 'float64' | 'float32' | 'bool'
+    dtype: 'float64' | 'int16' | 'bool'
     shape: number[]
     /** Base64 of the little-endian raw bytes, C order. */
     b64: string
@@ -214,7 +235,7 @@ export interface EncodedLandmarks {
 export function encodeLandmarks(w: LandmarkWindow): EncodedLandmarks {
     return {
         t: { dtype: 'float64', shape: [w.n], b64: base64Of(littleEndianBytes(w.t)) },
-        lm: { dtype: 'float32', shape: [w.n, LANDMARK_COUNT, 3], b64: base64Of(littleEndianBytes(w.lm)) },
+        lm: { dtype: 'int16', shape: [w.n, LANDMARK_COUNT, 3], b64: base64Of(littleEndianBytes(w.lm)) },
         mat: { dtype: 'float64', shape: [w.n, 4, 4], b64: base64Of(littleEndianBytes(w.mat)) },
         ok: { dtype: 'bool', shape: [w.n], b64: base64Of(littleEndianBytes(w.ok)) },
         fps: w.fps,
@@ -232,15 +253,16 @@ export function decodeLandmarks(e: EncodedLandmarks): LandmarkWindow {
         return out
     }
     const f64 = (a: EncodedArray) => new Float64Array(bytes(a).buffer)
-    const f32 = (a: EncodedArray) => new Float32Array(bytes(a).buffer)
     return {
         n: e.t.shape[0],
         t: f64(e.t),
-        lm: f32(e.lm),
+        lm: new Int16Array(bytes(e.lm).buffer),
         mat: f64(e.mat),
         ok: bytes(e.ok),
         fps: e.fps,
         width: e.width,
         height: e.height,
+        // The wire form does not carry the camera count; the session block is built from the recorded windows.
+        cameraFrames: 0,
     }
 }

@@ -91,6 +91,8 @@ export interface SessionDocument {
     detectors: Record<string, unknown>
     host: HostFacts
     conditions: { lighting: Lighting | null; camera: CameraKind | null }
+    landmark_unit: string
+    captured_by_camera_share: number | null
     landmark_hash_rule: string
     records: string
 }
@@ -136,7 +138,12 @@ export function isoLocalDate(d: Date = new Date()): string {
     return `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`
 }
 
-export function buildSessionDocument(state: MachineState, meta: SessionMeta, schedule: ScheduleDocument): SessionDocument {
+export function buildSessionDocument(
+    state: MachineState,
+    meta: SessionMeta,
+    schedule: ScheduleDocument,
+    capturedShare: number | null,
+): SessionDocument {
     const facts = meta.cameraFacts
     return {
         schema: SESSION_SCHEMA,
@@ -184,8 +191,11 @@ export function buildSessionDocument(state: MachineState, meta: SessionMeta, sch
         },
         host: meta.host,
         conditions: { lighting: meta.lighting, camera: meta.camera },
+        landmark_unit:
+            'lm is int16 in units of 1e-4 of a normalised image coordinate, clamped to +-20000; a frame without a face is zero in lm with ok 0',
+        captured_by_camera_share: capturedShare,
         landmark_hash_rule:
-            'sha256 over little-endian bytes: t(f8) lm(f4) mat(f8) ok(u1) then fps(f8) width(i8) height(i8)',
+            'sha256 over the little-endian bytes of the stored arrays of one attempt: t(f8) lm(i2) mat(f8) ok(u1) then fps(f8) width(i8) height(i8)',
         records: 'codes, outcomes, timings, counts and landmark arrays; no frame, image or video',
     }
 }
@@ -206,10 +216,20 @@ export function buildFile(
         }
         landmarks[row.landmarks] = encodeLandmarks(w)
     }
+    // Share of the window frames whose time came from the camera's own clock, over the submitted attempts.
+    let framesTotal = 0
+    let cameraTotal = 0
+    for (const row of state.rows) {
+        if (row.excluded) continue
+        const w = windows.get(row.attempt)
+        framesTotal += w?.n ?? 0
+        cameraTotal += w?.cameraFrames ?? 0
+    }
+    const capturedShare = framesTotal > 0 ? Math.round((cameraTotal / framesTotal) * 10000) / 10000 : null
     const valid = validRows(state)
     const file: FivTrialFile = {
         schema: FILE_SCHEMA,
-        session: buildSessionDocument(state, meta, schedule),
+        session: buildSessionDocument(state, meta, schedule, capturedShare),
         schedule,
         attempts: state.rows,
         landmarks,
@@ -260,8 +280,8 @@ export function assertNoMedia(file: FivTrialFile): void {
         for (const [name, got, want] of shapes) {
             if (got.join() !== want.join()) throw new NoMediaError(`landmark array ${name} has shape [${got}], expected [${want}]`)
         }
-        if (entry.lm.dtype !== 'float32' || entry.mat.dtype !== 'float64' || entry.t.dtype !== 'float64') {
-            throw new NoMediaError('landmark arrays must be floating point')
+        if (entry.lm.dtype !== 'int16' || entry.mat.dtype !== 'float64' || entry.t.dtype !== 'float64' || entry.ok.dtype !== 'bool') {
+            throw new NoMediaError('landmark arrays have the wrong dtype: lm int16, t and mat float64, ok bool')
         }
     }
 }
