@@ -67,7 +67,7 @@ window's first frame, `lm` float32 of shape `(n, 478, 3)`, `mat` float64 of shap
 `pose_from_matrix` expects), `ok` uint8, `fps` float64 from `(n-1)*1000/(t[-1]-t[0])`,
 `width` and `height` integers. A frame without a face is a NaN row with `ok = 0`.
 Each array is `{dtype, shape, b64}`: base64 of the little-endian bytes (JSON cannot
-hold NaN). Typical size is 35 to 45 MB for a full session.
+hold NaN). A full 56-attempt session measured 53 MB at 30 fps.
 
 `attempts[i].landmarks_sha256` is the SHA-256 over the little-endian bytes of
 `t`, `lm`, `mat`, `ok`, then `fps` (float64), `width` and `height` (int64).
