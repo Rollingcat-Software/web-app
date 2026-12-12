@@ -4,6 +4,22 @@
 // When opening a PR that fixes warnings, lower the cap by exactly the number
 // you fixed. The cap is NEVER increased — if a new warning is introduced,
 // fix it instead of bumping the cap. The cap is the floor: drift up = revert.
+
+// The authors' bona fide session keeps landmark numbers only: no picture, no
+// frame, no network, no browser storage (docs/BONAFIDE_TRIAL.md). One list, read
+// both as a member name (`window.fetch`) and as a global (`fetch`).
+const BONAFIDE_FORBIDDEN_NAMES = [
+    // pixels, frames and encoders
+    'getImageData', 'putImageData', 'toBlob', 'toDataURL', 'drawImage', 'captureStream', 'createImageBitmap', 'getContext',
+    'MediaRecorder', 'ImageCapture', 'OffscreenCanvas', 'ImageData', 'VideoFrame', 'ImageDecoder',
+    'MediaStreamTrackProcessor', 'VideoEncoder',
+    // network: nothing leaves the device
+    'fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon', 'RTCPeerConnection',
+    // browser storage: nothing is kept in the browser
+    'localStorage', 'sessionStorage', 'indexedDB',
+]
+const BONAFIDE_MESSAGE = 'The bona fide session keeps landmark numbers only: it reads no pixels, records no frame, sends no data and stores nothing in the browser (see docs/BONAFIDE_TRIAL.md).'
+
 module.exports = {
     root: true,
     env: {browser: true, es2020: true},
@@ -28,6 +44,51 @@ module.exports = {
     },
     overrides: [
         {
+            // The bona fide session (see BONAFIDE_FORBIDDEN_NAMES). Its files are
+            // excluded from the generic `src/**` override below, so this override is
+            // the only one that sets `no-restricted-syntax` for them; the generic
+            // selectors are repeated here as errors.
+            // `bonafide-trial/__tests__/noPixels.test.ts` scans the same folder.
+            files: ['src/features/bonafide-trial/**/*.ts', 'src/features/bonafide-trial/**/*.tsx', 'src/pages/BonafideTrialPage.tsx'],
+            excludedFiles: ['src/features/bonafide-trial/__tests__/**'],
+            rules: {
+                'no-restricted-properties': [
+                    'error',
+                    ...BONAFIDE_FORBIDDEN_NAMES.map((property) => ({ property, message: BONAFIDE_MESSAGE })),
+                ],
+                'no-restricted-globals': [
+                    'error',
+                    ...BONAFIDE_FORBIDDEN_NAMES.map((name) => ({ name, message: BONAFIDE_MESSAGE })),
+                ],
+                'no-restricted-imports': [
+                    'error',
+                    {
+                        patterns: [
+                            {
+                                group: ['**/FrameProcessor', '**/faceCropper', '**/faceCropGeometry', '**/image-utils', '**/useQualityAssessment'],
+                                message: 'These read or crop video pixels (or create a canvas); the bona fide session must not use them.',
+                            },
+                        ],
+                    },
+                ],
+                'no-restricted-syntax': [
+                    'error',
+                    {
+                        selector: "CallExpression[callee.property.name='createElement'][arguments.0.value='canvas']",
+                        message: 'The bona fide session creates no canvas: it never reads or draws a frame.',
+                    },
+                    {
+                        selector: "MemberExpression[object.name='err'][property.name='message']",
+                        message: 'Use formatApiError(err, t) instead of raw err.message; see CLAUDE.md.',
+                    },
+                    {
+                        selector: "MemberExpression[property.name='VITE_API_BASE_URL']",
+                        message: 'Do not read import.meta.env.VITE_API_BASE_URL directly. Import { config } from "@config/env"; see QUALITY_REVIEW_2026-05-01.md, P0-Q1.',
+                    },
+                ],
+            },
+        },
+        {
             // FE-H2: forbid raw `err.message` access in src/ app code so error
             // surfaces are forced through formatApiError(err, t). The helper
             // file itself and tests are exempt. Starts as `warn` to surface
@@ -48,6 +109,8 @@ module.exports = {
                 'src/**/*.test.tsx',
                 'src/**/__tests__/**',
                 'src/test/**',
+                'src/features/bonafide-trial/**',
+                'src/pages/BonafideTrialPage.tsx',
             ],
             rules: {
                 'no-restricted-syntax': [

@@ -53,6 +53,7 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
     '/privacy': 'privacy',
     '/devbench': 'devbench',
     '/author-trial': 'authorTrial',
+    '/author-trial/bonafide': 'authorTrialBonafide',
 }
 
 function PageTitle() {
@@ -62,8 +63,8 @@ function PageTitle() {
     useEffect(() => {
         const base = '/' + location.pathname.split('/').filter(Boolean)[0]
         const key =
-            PAGE_TITLE_KEYS[base] ??
             PAGE_TITLE_KEYS[location.pathname] ??
+            PAGE_TITLE_KEYS[base] ??
             'default'
         const title = t(`pageTitles.${key}`)
         document.title = key === 'default' ? title : `${title} — FIVUCSAS`
@@ -121,6 +122,7 @@ const MyProfilePage = lazy(() => import('./pages/MyProfilePage'))
 const FaceDemoPage = lazy(() => import('./pages/FaceDemoPage'))
 const DevbenchPage = lazy(() => import('./pages/DevbenchPage'))
 const AuthorTrialPage = lazy(() => import('./pages/AuthorTrialPage'))
+const BonafideTrialPage = lazy(() => import('./pages/BonafideTrialPage'))
 
 /**
  * Loading fallback for lazy-loaded components
@@ -232,6 +234,7 @@ function App() {
                 <Route path="/widget-auth" element={<WidgetAuthPage />} />
                 <Route path="/devbench" element={<ErrorBoundary><DevbenchPage /></ErrorBoundary>} />
                 <Route path="/author-trial" element={<ErrorBoundary><AuthorTrialPage /></ErrorBoundary>} />
+                <Route path="/author-trial/bonafide" element={<ErrorBoundary><BonafideTrialPage /></ErrorBoundary>} />
                 <Route element={<PublicLayout />}>
                     <Route path="/terms" element={<TermsPage />} />
                     <Route path="/privacy" element={<PrivacyPage />} />

@@ -2494,7 +2494,8 @@
     "privacy": "Privacy Policy",
     "default": "FIVUCSAS",
     "devbench": "Device speed test",
-    "authorTrial": "Author trial"
+    "authorTrial": "Author trial",
+    "authorTrialBonafide": "Authors' bona fide session"
   },
   "enrollments": {
     "detailsTitle": "Enrollment Details",
@@ -2618,6 +2619,85 @@
     "technicalDetail": "Technical detail: {{detail}}",
     "resend": "Send results",
     "sending": "Sending..."
+  },
+  "bonafideTrial": {
+    "title": "Authors' bona fide session",
+    "subtitle": "14 face movements, 4 rounds, 56 attempts",
+    "privacyLine": "No image is ever stored or sent; only landmark numbers.",
+    "codeLabel": "Participant code",
+    "codeHelp": "P1 to P99. Never type a name.",
+    "codeInvalid": "The code must look like P1 ... P99",
+    "consentTitle": "Self-consent",
+    "consentDate": "Date: {{date}}",
+    "consentTick": "I have read it and I consent",
+    "lightingLabel": "Light",
+    "lighting": {
+      "daylight": "Daylight",
+      "artificial": "Artificial",
+      "mixed": "Mixed"
+    },
+    "cameraKindLabel": "Camera",
+    "cameraKind": {
+      "laptop": "Laptop",
+      "usb": "USB"
+    },
+    "next": "Continue",
+    "openCamera": "Open the camera",
+    "engineLoading": "Loading the face model",
+    "cameraDenied": "Camera permission was denied. Allow it from the address bar and reload the page.",
+    "cameraUnavailable": "The camera could not be opened. Teams, Zoom or another tab may be holding it.",
+    "insecure": "The page must be opened over HTTPS for the camera.",
+    "framing": {
+      "noFace": "No face in view",
+      "tooFar": "Come closer",
+      "tooClose": "Move back",
+      "offCenter": "Centre your face",
+      "good": "Good"
+    },
+    "tips": {
+      "light": "Light from the front",
+      "noGlasses": "No sunglasses or hat",
+      "alone": "Only you in view",
+      "distance": "50-70 cm"
+    },
+    "legendTitle": "14 movements",
+    "legendNote": "Left is your own left: the screen shows a mirror.",
+    "legendCross": "No retry; a cross is also a result: it is recorded, and the next attempt follows.",
+    "ready": "I am ready",
+    "round": "Round {{n}} / {{total}}",
+    "extra": "Extra attempt",
+    "attemptOf": "{{n}} / {{total}}",
+    "void": "Technical problem (X)",
+    "voidHint": "Only for a technical reason: someone entered the view, the camera froze. Never because you disliked the movement.",
+    "voided": "Voided, it will come again at the end",
+    "breakTitle": "Break",
+    "continue": "Continue (SPACE)",
+    "stop": "Finish early",
+    "stopAgain": "Sure? Press again",
+    "doneTitle": "Done, thank you",
+    "doneStopped": "Finished early",
+    "download": "Download the file",
+    "downloaded": "Downloaded",
+    "sendFile": "Hand the file to the session lead in person, on a USB stick or as an encrypted zip. No email attachment and no cloud share. Delete your copy once the session lead confirms receipt.",
+    "excluded": "Voided: {{n}}",
+    "total": "Total {{passed}} / {{total}}",
+    "leaveWarning": "The session file has not been downloaded yet.",
+    "fileFailed": "The file could not be prepared",
+    "retry": "Try again",
+    "verdict": {
+      "pass": "Passed",
+      "fail": "Failed",
+      "void": "Voided"
+    },
+    "announce": {
+      "countdown": "Get ready: {{title}} in 3 seconds",
+      "capture": "Now: {{title}}"
+    },
+    "consent": {
+      "p1": "I, the author with code {{code}}, have read the bona fide session protocol dated 8 December 2026. I agree to perform the Puzzle face movements in front of the camera of my own computer. My image is processed only in this device's memory. No photo, video or frame is saved, and no image or face-landmark data leaves this device.",
+      "p2": "Recorded: my pseudonymous code, the attempt order, the requested movement, the pass or fail result and the reason for a rejection, the timings, my face landmark sequences (the numeric positions of face points) and, per attempt, how many frames the camera timed itself. The landmark sequences are kept in a supervised local archive and are not given to a repository, to Zenodo or to the public. The paper reports only aggregate numbers, as a descriptive trial with the authors.",
+      "p3": "The face model and its runtime are downloaded from third-party hosts: {{hosts}}. These requests only retrieve the files; my image and face data are not sent with them. I know these data are deleted 24 months after the paper's first publication and in any case by 31 December 2028 at the latest (whichever is earlier), that the archive is reviewed yearly, and that if I withdraw, all my records are deleted at once. I give my consent to this."
+    }
   },
   "authorTrial": {
     "heroTitle": "Paper B · Author trial",

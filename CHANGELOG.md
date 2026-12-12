@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### 2026-12-11 - Authors' bona fide session page `/author-trial/bonafide` (Paper B)
+
+- New public, noindex route for each co-author to run the bench's bona fide session
+  at home: consent, camera framing, 56 attempts (4 rounds of 14 face challenges in the
+  bench's seeded order), 3 s countdown, fixed 4.0 s window, one submission, technical
+  voids re-appended, and one `.fivtrial.json` download. Nothing is uploaded and no
+  frame is kept (no canvas, a unit-test scan and a lint override guard it).
+- Composes the existing engine pieces without changing the engine. Docs:
+  `docs/BONAFIDE_TRIAL.md`.
+
 ### 2026-11-25 - Authors-only trial page `/author-trial` (Paper B, BPCER/APCER)
 
 - New public route `/author-trial` (no dashboard login), per
