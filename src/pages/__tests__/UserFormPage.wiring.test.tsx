@@ -23,7 +23,7 @@ const existingUser = {
     firstName: 'Ed',
     lastName: 'Itor',
     status: 'ACTIVE',
-    tenantId: '11111111-1111-4111-8111-111111111111',
+    tenantId: '11111111-1111-1111-1111-111111111111',
     userType: 'TENANT_MEMBER',
     roles: ['Editor'],
 }
@@ -35,7 +35,7 @@ vi.mock('@features/users', () => ({
 
 vi.mock('@features/tenants', () => ({
     useTenants: () => ({
-        tenants: [{ id: '11111111-1111-4111-8111-111111111111', name: 'Acme', slug: 'acme' }],
+        tenants: [{ id: '11111111-1111-1111-1111-111111111111', name: 'Acme', slug: 'acme' }],
         loading: false,
     }),
 }))

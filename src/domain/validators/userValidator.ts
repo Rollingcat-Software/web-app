@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { UserRole, UserStatus } from '@domain/models/User'
+import { idSchema } from './idValidator'
 
 /**
  * Platform-tier (user_type) enum values accepted by the form/API. Kept in sync
@@ -8,7 +9,7 @@ import { UserRole, UserStatus } from '@domain/models/User'
 const userTypeEnum = z.enum(['ROOT', 'TENANT_ADMIN', 'TENANT_MEMBER', 'GUEST'])
 
 /** Within-tenant RBAC role-id list (UUID strings). */
-const roleIdsSchema = z.array(z.string().uuid()).optional()
+const roleIdsSchema = z.array(idSchema).optional()
 
 /**
  * Create user validation schema
