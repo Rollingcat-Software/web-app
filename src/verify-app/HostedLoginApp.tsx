@@ -29,6 +29,7 @@ import {
 } from '@mui/material'
 import { ArrowForwardOutlined, MenuBookOutlined, VerifiedUserOutlined } from '@mui/icons-material'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { createAppTheme } from '../theme'
 import { DependencyProvider } from '@app/providers'
 import { createVerifyContainer } from './verifyContainer'
@@ -180,7 +181,7 @@ interface AuthorizeCompleteResponse {
  */
 function mapBackendOAuthError(
     err: unknown,
-    t: (key: string, options?: Record<string, unknown>) => string,
+    t: TFunction,
     tenantLabel: string,
 ): { message: string; oauthErrorCode: string | null; isStructuredOAuth2Error: boolean } {
     const response = (err as {

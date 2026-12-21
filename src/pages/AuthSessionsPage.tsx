@@ -29,6 +29,7 @@ import {
 } from '@mui/material'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { formatApiError } from '@utils/formatApiError'
 import { PageTransition } from '@components/animations'
 import { useAuth } from '@features/auth/hooks/useAuth'
@@ -57,7 +58,7 @@ function getStatusColor(
     }
 }
 
-function formatRelativeAge(iso: string, t: (k: string, v?: Record<string, unknown>) => string): string {
+function formatRelativeAge(iso: string, t: TFunction): string {
     const then = new Date(iso).getTime()
     if (Number.isNaN(then)) return iso
     const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000))

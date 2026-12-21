@@ -25,6 +25,7 @@ import {
     Public,
 } from '@mui/icons-material'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { useSessions } from '@features/settings/hooks/useSessions'
 import { useNow } from '@hooks/useNow'
 import type { UserSessionResponse } from '@core/repositories/AuthSessionRepository'
@@ -50,7 +51,7 @@ function getDeviceIcon(deviceInfo: string) {
  */
 function formatSessionDate(
     dateStr: string,
-    t: (key: string, options?: Record<string, unknown>) => string,
+    t: TFunction,
     now: Date,
 ): string {
     try {
@@ -88,7 +89,7 @@ function SessionRow({
     session: UserSessionResponse
     revoking: string | null
     onRevoke: (sessionId: string) => void
-    t: (key: string, options?: Record<string, unknown>) => string
+    t: TFunction
     now: Date
 }) {
     const isRevoking = revoking === session.sessionId
