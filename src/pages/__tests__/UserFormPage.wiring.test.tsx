@@ -33,9 +33,14 @@ vi.mock('@features/users', () => ({
     useUser: () => ({ user: existingUser, loading: false }),
 }))
 
+const SEEDED_TENANT_ID = '11111111-1111-1111-1111-111111111111'
+
 vi.mock('@features/tenants', () => ({
     useTenants: () => ({
-        tenants: [{ id: '11111111-1111-1111-1111-111111111111', name: 'Acme', slug: 'acme' }],
+        tenants: [
+            { id: SEEDED_TENANT_ID, name: 'Acme', slug: 'acme' },
+            { id: 'not-a-guid', name: 'Broken Tenant', slug: 'broken' },
+        ],
         loading: false,
     }),
 }))
@@ -71,6 +76,76 @@ function renderEdit() {
         </MemoryRouter>
     )
 }
+
+function renderCreate() {
+    return render(
+        <MemoryRouter initialEntries={['/users/create']}>
+            <Routes>
+                <Route path="/users/create" element={<UserFormPage />} />
+                <Route path="/users" element={<div>users list</div>} />
+            </Routes>
+        </MemoryRouter>
+    )
+}
+
+function fillRequiredCreateFields() {
+    fireEvent.change(document.querySelector('#user-form-email')!, { target: { value: 'new@example.com' } })
+    fireEvent.change(document.querySelector('#user-form-firstName')!, { target: { value: 'New' } })
+    fireEvent.change(document.querySelector('#user-form-lastName')!, { target: { value: 'Person' } })
+    fireEvent.change(document.querySelector('#user-form-password')!, { target: { value: 'password123' } })
+}
+
+function selectTenant(optionName: RegExp) {
+    fireEvent.mouseDown(document.querySelector('#user-form-tenantId')!)
+    fireEvent.click(screen.getByRole('option', { name: optionName }))
+}
+
+describe('UserFormPage — tenant validation (create)', () => {
+    beforeEach(() => {
+        updateUser.mockClear()
+        createUser.mockClear()
+    })
+
+    it('shows "Please select a tenant" when the tenant is empty', async () => {
+        const { container } = renderCreate()
+        fillRequiredCreateFields()
+
+        // Submit the form directly: the required select blocks the native
+        // browser click path, but the zod resolver must still own the message.
+        fireEvent.submit(container.querySelector('form')!)
+
+        await waitFor(() => {
+            expect(screen.getByText('Please select a tenant')).toBeTruthy()
+        })
+        expect(createUser).not.toHaveBeenCalled()
+    })
+
+    it('shows "Please select a tenant" when the tenant id is malformed', async () => {
+        renderCreate()
+        fillRequiredCreateFields()
+        selectTenant(/Broken Tenant/)
+
+        fireEvent.click(screen.getByRole('button', { name: /create user|kullanıcı oluştur/i }))
+
+        await waitFor(() => {
+            expect(screen.getByText('Please select a tenant')).toBeTruthy()
+        })
+        expect(createUser).not.toHaveBeenCalled()
+    })
+
+    it('accepts a seeded tenant id without RFC version/variant bits', async () => {
+        renderCreate()
+        fillRequiredCreateFields()
+        selectTenant(/Acme/)
+
+        fireEvent.click(screen.getByRole('button', { name: /create user|kullanıcı oluştur/i }))
+
+        await waitFor(() => {
+            expect(createUser).toHaveBeenCalledTimes(1)
+        })
+        expect(createUser.mock.calls[0][0].tenantId).toBe(SEEDED_TENANT_ID)
+    })
+})
 
 describe('UserFormPage — user_type + roleIds wiring (edit)', () => {
     beforeEach(() => {

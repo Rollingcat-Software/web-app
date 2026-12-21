@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { idSchema } from '../idValidator'
+import { idSchema, idSchemaWith } from '../idValidator'
 
 // Seeded identifiers the product ships use, including ones without RFC 4122
 // version/variant bits.
@@ -43,6 +43,26 @@ describe('idSchema', () => {
     it('refuses malformed identifiers', () => {
         for (const bad of MALFORMED_IDS) {
             expect(idSchema.safeParse(bad).success, JSON.stringify(bad)).toBe(false)
+        }
+    })
+})
+
+describe('idSchemaWith', () => {
+    it('applies the same rule with a custom message for empty and malformed ids', () => {
+        const schema = idSchemaWith('Please select a tenant')
+        for (const bad of MALFORMED_IDS) {
+            const result = schema.safeParse(bad)
+            expect(result.success, JSON.stringify(bad)).toBe(false)
+            if (!result.success) {
+                expect(result.error.issues[0].message).toBe('Please select a tenant')
+            }
+        }
+    })
+
+    it('accepts seeded identifiers', () => {
+        const schema = idSchemaWith('Please select a tenant')
+        for (const id of [...SEEDED_TENANT_IDS, ...SEEDED_ROLE_IDS]) {
+            expect(schema.safeParse(id).success, id).toBe(true)
         }
     })
 })

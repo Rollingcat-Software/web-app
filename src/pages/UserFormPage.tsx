@@ -16,7 +16,7 @@ import {useTenants} from '@features/tenants'
 import {useRoles} from '@features/roles'
 import {UserStatus} from '@domain/models/User'
 import type {UserType} from '@domain/models/User'
-import {idSchema} from '@domain/validators/idValidator'
+import {idSchemaWith} from '@domain/validators/idValidator'
 import {useAuth} from '@features/auth'
 import {OperationContextBanner} from '@components/OperationContextBanner'
 
@@ -35,7 +35,7 @@ const userSchema = z.object({
     password: z.string().min(8, 'Password must be at least 8 characters').optional(),
     userType: z.enum(['ROOT', 'TENANT_ADMIN', 'TENANT_MEMBER', 'GUEST']),
     status: z.nativeEnum(UserStatus).optional(),
-    tenantId: idSchema,
+    tenantId: idSchemaWith('Please select a tenant'),
 })
 
 type UserFormData = z.infer<typeof userSchema>
