@@ -18,7 +18,7 @@ const tenantSchema = z.object({
     description: z.string().optional(),
     contactEmail: z.string().email('Invalid email address').optional().or(z.literal('')),
     contactPhone: z.string().optional(),
-    maxUsers: z.coerce.number().min(1, 'Must allow at least 1 user').max(100000),
+    maxUsers: z.coerce.number<number>().min(1, 'Must allow at least 1 user').max(100000),
 })
 
 type TenantFormData = z.infer<typeof tenantSchema>

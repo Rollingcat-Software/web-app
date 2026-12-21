@@ -64,6 +64,7 @@ import { useAuth } from '@features/auth/hooks/useAuth'
 import { METHOD_CONFIGS } from '@features/auth/components/enrollment/methodConfigs'
 import { useUserEnrollments } from '@features/enrollments/hooks/useEnrollments'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { format } from 'date-fns'
 import { formatLocale } from '@utils/dateLocale'
 import { roleLabel } from '@utils/roleLabel'
@@ -901,7 +902,7 @@ function EnrollmentCard({
     expanded: boolean
     onToggle: () => void
     onDelete: () => void
-    t: (key: string, options?: Record<string, unknown>) => string
+    t: TFunction
     lang: string
 }) {
     const methodType = enrollment.authMethodType || ''

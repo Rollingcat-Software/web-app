@@ -23,7 +23,7 @@ const existingUser = {
     firstName: 'Ed',
     lastName: 'Itor',
     status: 'ACTIVE',
-    tenantId: '11111111-1111-1111-1111-111111111111',
+    tenantId: '11111111-1111-4111-8111-111111111111',
     userType: 'TENANT_MEMBER',
     roles: ['Editor'],
 }
@@ -35,7 +35,7 @@ vi.mock('@features/users', () => ({
 
 vi.mock('@features/tenants', () => ({
     useTenants: () => ({
-        tenants: [{ id: '11111111-1111-1111-1111-111111111111', name: 'Acme', slug: 'acme' }],
+        tenants: [{ id: '11111111-1111-4111-8111-111111111111', name: 'Acme', slug: 'acme' }],
         loading: false,
     }),
 }))
@@ -110,5 +110,21 @@ describe('UserFormPage — user_type + roleIds wiring (edit)', () => {
         expect(payload.userType).toBe('TENANT_MEMBER')
         // The conflated single `role` string is not sent.
         expect(payload.role).toBeUndefined()
+    })
+
+    it('surfaces zod validation errors instead of rejecting the submit promise', async () => {
+        renderEdit()
+
+        await waitFor(() => {
+            expect(screen.getByText('Editor')).toBeTruthy()
+        })
+
+        fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'E' } })
+        fireEvent.click(screen.getByRole('button', { name: /update user|kullanıcıyı güncelle/i }))
+
+        await waitFor(() => {
+            expect(screen.getByText('First name must be at least 2 characters')).toBeTruthy()
+        })
+        expect(updateUser).not.toHaveBeenCalled()
     })
 })

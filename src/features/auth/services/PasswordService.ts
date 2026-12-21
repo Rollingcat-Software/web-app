@@ -32,7 +32,7 @@ export class PasswordService implements IPasswordService {
         // Validate request
         const validation = ChangePasswordSchema.safeParse(request)
         if (!validation.success) {
-            const errors = validation.error.errors.map((e) => e.message)
+            const errors = validation.error.issues.map((e) => e.message)
             this.logger.warn('[PasswordService] Password validation failed', { errors })
             throw new Error(errors[0])
         }
