@@ -275,7 +275,7 @@ export default defineConfig(({ mode }) => ({
                     ? { compress: { dropConsole: true } }
                     : undefined,
                 manualChunks(id: string) {
-                    if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/') || id.includes('node_modules/react-router-dom')) {
+                    if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/') || id.includes('node_modules/react-router')) {
                         return 'react-vendor';
                     }
                     // E2 (2026-04-26): split former 555 KB mui-vendor into

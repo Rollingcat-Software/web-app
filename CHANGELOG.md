@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### 2026-12-22 - Security updates: React Router 7, Vite 8.1.7, Vitest 4.1.12, ws 8.23
+
+- `react-router-dom` 6.30.6 -> 7.18.8. The two `v7_*` future flags on `BrowserRouter`
+  are now the default behaviour and were removed; the `react-vendor` chunk rule covers
+  the `react-router` package, where the router code now lives.
+- `vite` 8.1.6 -> 8.1.7, `vitest` and `@vitest/ui` 4.1.12, `ws` 8.23.4
+  (`engine.io-client` 6.6.9), plus lockfile patches of `fflate`, `parse5` and `semver`.
+- `npm audit`: 19 findings (1 critical, 4 high) -> 9 moderate. The rest are
+  development-only and need a major or a downgrade (`@typescript-eslint` 8,
+  `vite-plugin-pwa`).
+
 ### 2026-12-11 - Authors' bona fide session page `/author-trial/bonafide` (Paper B)
 
 - New public, noindex route for each co-author to run the bench's bona fide session
