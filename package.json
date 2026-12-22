@@ -54,7 +54,7 @@
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.52.0",
     "react-i18next": "^16.5.4",
-    "react-router-dom": "^6.30.6",
+    "react-router-dom": "^7.18.8",
     "recharts": "^2.12.0",
     "reflect-metadata": "^0.2.2",
     "socket.io-client": "^4.7.0",
@@ -78,16 +78,16 @@
     "@typescript-eslint/eslint-plugin": "^7.13.1",
     "@typescript-eslint/parser": "^7.13.1",
     "@vitejs/plugin-react": "^6.0.1",
-    "@vitest/ui": "^4.1.4",
+    "@vitest/ui": "^4.1.12",
     "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.7",
     "jimp": "^1.7.0",
     "jsdom": "^27.2.0",
     "typescript": "^5.5.3",
-    "vite": "^8.1.6",
+    "vite": "^8.1.7",
     "vite-plugin-pwa": "^1.2.0",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "overrides": {
     "serialize-javascript": ">=7.1.5",
