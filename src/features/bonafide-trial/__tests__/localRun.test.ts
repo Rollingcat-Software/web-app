@@ -3,7 +3,7 @@
  * no backend: an `/api` call is never passed on to another program.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -45,14 +45,31 @@ describe('the build named in the session file', () => {
 
     afterAll(() => rmSync(root, { recursive: true, force: true }))
 
-    it('is the commit, and says when tracked files differ from it', () => {
+    beforeAll(() => {
         git('init', '-q')
-        writeFileSync(join(root, 'a.txt'), 'one')
-        git('add', 'a.txt')
+        git('config', 'core.autocrlf', 'true')
+        writeFileSync(join(root, 'a.txt'), 'one\r\n')
+        mkdirSync(join(root, 'copy'))
+        writeFileSync(join(root, 'copy', 'b.txt'), 'b')
+        git('add', '.')
         git('commit', '-q', '-m', 'one')
+    })
+
+    it('is the commit, whatever the line endings on disk', () => {
         const commit = git('rev-parse', '--short=12', 'HEAD')
         expect(buildVersion(root)).toBe(commit)
-        writeFileSync(join(root, 'a.txt'), 'two!')
-        expect(buildVersion(root)).toBe(`${commit}-changed`)
+        writeFileSync(join(root, 'a.txt'), 'one\n')
+        expect(buildVersion(root)).toBe(commit)
+    })
+
+    it('refuses a copy inside another repository', () => {
+        expect(() => buildVersion(join(root, 'copy'))).toThrow('not the root')
+    })
+
+    it('refuses changed files, staged or not', () => {
+        writeFileSync(join(root, 'a.txt'), 'two\r\n')
+        expect(() => buildVersion(root)).toThrow('a.txt')
+        git('add', 'a.txt')
+        expect(() => buildVersion(root)).toThrow('a.txt')
     })
 })

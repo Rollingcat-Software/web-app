@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Runs the authors' bona fide session page on this computer: `npm run bonafide`.
  *
@@ -30,14 +29,18 @@ export const localConfig = {
 }
 
 /**
- * The commit that is built, with `-changed` when tracked files differ from it. It goes
- * into the session file as `engine.app_version`: sessions are pooled only when they
- * come from the same page build. Without git the run stops, a guess would be worse.
+ * The commit that is built. It goes into the session file as `engine.app_version`:
+ * sessions are pooled only when they come from the same page build. So the run stops
+ * where no commit describes the page: without git, in a copy that lies inside another
+ * repository, and when tracked files differ from the commit.
  */
 export function buildVersion(root = ROOT) {
     const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
-    const changed = git('status', '--porcelain', '--untracked-files=no') !== ''
-    return git('rev-parse', '--short=12', 'HEAD') + (changed ? '-changed' : '')
+    if (git('rev-parse', '--show-prefix') !== '') throw new Error(`${root} is not the root of its own git checkout.`)
+    // The content, not the file times or line endings that `git status` may list.
+    const changed = git('diff', 'HEAD', '--no-ext-diff', '--stat')
+    if (changed !== '') throw new Error(`Commit or undo these changes before a session:\n${changed}`)
+    return git('rev-parse', '--short=12', 'HEAD')
 }
 
 async function main() {
