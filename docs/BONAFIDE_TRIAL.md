@@ -33,6 +33,8 @@ browser. Ctrl+C stops it. The server listens on the loopback address only and ha
 backend; the internet is needed for the face model and its runtime, as on the public
 site. The page, the measurement and the file are the same as there
 (`scripts/bonafide-local.mjs`). Use this command for a session, not the dev server.
+The file names the commit that was built (`engine.app_version`); all authors must use the
+same commit, because sessions of different builds are not pooled.
 
 ## What a participant does
 
