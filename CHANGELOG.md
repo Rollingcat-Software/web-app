@@ -18,7 +18,7 @@
   are now the default behaviour and were removed; the `react-vendor` chunk rule covers
   the `react-router` package, where the router code now lives.
 - `vite` 8.1.6 -> 8.1.7, `vitest` and `@vitest/ui` 4.1.12, `ws` 8.23.4
-  (`engine.io-client` 6.6.9), plus lockfile patches of `fflate`, `parse5` and `semver`.
+  (`engine.io-client` 6.6.9), plus lockfile updates of `fflate`, `parse5`, `semver` and `entities` (development only).
 - `i18next` 27.2.13 -> 27.2.16 and `socket.io-parser` 4.2.7 -> 4.2.8 (added 2027-01-02).
 - `npm audit`: 19 findings (1 critical, 4 high) -> 9 moderate on 2026-12-22. Those are
   development-only and need a major or a downgrade (`@typescript-eslint` 8,
