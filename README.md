@@ -107,7 +107,7 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for detailed architecture doc
 - **React 18**: Modern UI framework with concurrent features
 - **TypeScript 5**: Strict type-safe development
 - **Vite**: Fast build tool and dev server
-- **React Router v6**: Client-side routing
+- **React Router v7**: Client-side routing
 
 ### Architecture & DI
 

@@ -16,12 +16,7 @@ if (!rootElement) {
 ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
         <DependencyProvider>
-            <BrowserRouter
-                future={{
-                    v7_startTransition: true,
-                    v7_relativeSplatPath: true,
-                }}
-            >
+            <BrowserRouter>
                 <ThemeModeProvider>
                     <ThemedApp/>
                 </ThemeModeProvider>
