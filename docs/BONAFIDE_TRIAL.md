@@ -19,6 +19,24 @@ the app's navigation. It is `noindex, nofollow`: while the page is mounted,
 The route is not `/author-trial`, which already serves the live trial page of the
 server-backed lane; both pages stay.
 
+## Run it on your own computer
+
+After `npm ci`, in the repository folder:
+
+```
+npm run bonafide
+```
+
+It builds the production page, serves it at
+`http://127.0.0.1:4330/author-trial/bonafide` and opens that address in the default
+browser. Ctrl+C stops it. The server listens on the loopback address only and has no
+backend; the internet is needed for the face model and its runtime, as on the public
+site. The page, the measurement and the file are the same as there
+(`scripts/bonafide-local.mjs`). Use this command for a session, not the dev server.
+The file names the commit that was built (`engine.app_version`); all authors must use the
+same commit, because sessions of different builds are not pooled. The command stops when
+tracked files differ from the commit.
+
 ## What a participant does
 
 1. Types the participant code (`P1` to `P99`) and reads the consent. The consent is

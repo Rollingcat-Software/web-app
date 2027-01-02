@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### 2027-01-02 - Bona fide session page runs on your own computer: `npm run bonafide`
+
+- Defect: on the Vite dev server the Content Security Policy blocked the face engine.
+  The response header named neither `cdn.jsdelivr.net` nor `storage.googleapis.com`, and
+  the `<meta>` policy missed both in `connect-src`. Header and `<meta>` now share one
+  list. The production policies (built page, `public/.htaccess`) were right and are
+  unchanged.
+- New command `npm run bonafide`: builds the production page and serves it on 127.0.0.1
+  only, without a backend. Docs: `docs/BONAFIDE_TRIAL.md`.
+
 ### 2026-12-11 - Authors' bona fide session page `/author-trial/bonafide` (Paper B)
 
 - New public, noindex route for each co-author to run the bench's bona fide session
