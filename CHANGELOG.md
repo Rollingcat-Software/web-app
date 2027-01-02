@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### 2027-01-02 - Bona fide session page runs on your own computer: `npm run bonafide`
+
+- Defect: on the Vite dev server the Content Security Policy blocked the face engine.
+  The response header named neither `cdn.jsdelivr.net` nor `storage.googleapis.com`, and
+  the `<meta>` policy missed both in `connect-src`. Header and `<meta>` now share one
+  list. The production policies (built page, `public/.htaccess`) were right and are
+  unchanged.
+- New command `npm run bonafide`: builds the production page and serves it on 127.0.0.1
+  only, without a backend. Docs: `docs/BONAFIDE_TRIAL.md`.
+
 ### 2026-12-22 - Security updates: React Router 7, Vite 8.1.7, Vitest 4.1.12, ws 8.23
 
 - `react-router-dom` 6.30.6 -> 7.18.8. The two `v7_*` future flags on `BrowserRouter`

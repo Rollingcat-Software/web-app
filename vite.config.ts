@@ -5,6 +5,17 @@ import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 /**
+ * Dev-server CSP sources. The dev server sends its policy twice, as a response
+ * header and as the `<meta>` tag, and a browser enforces both: a host missing
+ * from either one is blocked. So both use these two lists.
+ * `src/config/__tests__/csp.test.ts` holds every policy against the URLs in
+ * `src/config/cdn.ts`.
+ */
+// unsafe-inline/eval are needed for dev HMR
+const DEV_SCRIPT_SRC = "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net"
+const DEV_CONNECT_SRC = "connect-src 'self' http://localhost:8080 http://116.203.222.213:8080 ws://localhost:* https://cdn.jsdelivr.net https://storage.googleapis.com"
+
+/**
  * Content Security Policy Plugin
  * SECURITY: Implements CSP headers to prevent XSS and other injection attacks
  *
@@ -45,11 +56,11 @@ function cspPlugin(): Plugin {
                     'Content-Security-Policy',
                     [
                         "default-src 'self'",
-                        "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Note: unsafe-inline/eval needed for dev HMR
+                        DEV_SCRIPT_SRC,
                         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                         "font-src 'self' https://fonts.gstatic.com",
                         "img-src 'self' data: https:",
-                        "connect-src 'self' http://localhost:8080 http://116.203.222.213:8080 ws://localhost:*",
+                        DEV_CONNECT_SRC,
                         frameAncestors,
                         "base-uri 'self'",
                         "form-action 'self'",
@@ -76,7 +87,7 @@ function cspPlugin(): Plugin {
             const isProduction = ctx.server === undefined
             const scriptSrc = isProduction
                 ? "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"
-                : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net"
+                : DEV_SCRIPT_SRC
             // Sec-P0b 2026-04-29: bio.fivucsas.com removed from connect-src.
             // The browser must never reach the biometric processor directly;
             // identity-core-api proxies all biometric calls.
@@ -87,7 +98,7 @@ function cspPlugin(): Plugin {
             // MediaPipe via cdn.jsdelivr.net + storage.googleapis.com.
             const connectSrc = isProduction
                 ? "connect-src 'self' https://api.fivucsas.com https://cdn.jsdelivr.net https://storage.googleapis.com https://api.qrserver.com"
-                : "connect-src 'self' http://localhost:8080 http://116.203.222.213:8080 ws://localhost:*"
+                : DEV_CONNECT_SRC
 
             // Note: frame-ancestors is NOT included in meta tag because browsers ignore it there
             // frame-ancestors MUST be sent via HTTP header (configured in .htaccess for production)
