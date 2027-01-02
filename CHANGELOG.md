@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### 2027-01-02 - Security update: axios 1.23.0
+
+- `axios` 1.20.0 -> 1.23.0 (floor in `package.json` raised to `^1.23.0`). It no longer
+  depends on `proxy-from-env`, and asks for `follow-redirects` `^1.16.2`.
+- `npm audit`: 9 moderate and 1 high (`axios`) -> 9 moderate. The rest are
+  development-only (`glob`, `minimatch` and the packages that pull them in) and still
+  need a major or a downgrade (`@typescript-eslint` 8, `vite-plugin-pwa`).
+
 ### 2027-01-02 - Bona fide session page runs on your own computer: `npm run bonafide`
 
 - Defect: on the Vite dev server the Content Security Policy blocked the face engine.
